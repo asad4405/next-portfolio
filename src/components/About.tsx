@@ -1,18 +1,31 @@
 "use client";
 
-import {
-  MapPin,
-  MessageCircle,
-  Plane,
-  Sprout,
-  Target,
-  Zap,
-} from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
+import { DynamicLucideIcon } from "@/components/DynamicIcon";
 import { gradientText } from "@/data/portfolio";
+import type { ProfileDTO } from "@/lib/homepage-types";
 
-export function About() {
+const COLOR_STYLES: Record<string, string> = {
+  rose: "bg-rose-500/10 text-rose-500",
+  emerald: "bg-emerald-500/10 text-emerald-500",
+  indigo: "bg-indigo-500/10 text-indigo-500",
+  sky: "bg-sky-500/10 text-sky-500",
+  amber: "bg-amber-500/10 text-amber-500",
+  fuchsia: "bg-fuchsia-500/10 text-fuchsia-500",
+};
+
+const COL_SPAN_CLASSES: Record<number, string> = {
+  1: "md:col-span-1",
+  2: "md:col-span-2",
+  3: "md:col-span-3",
+  4: "md:col-span-4",
+  5: "md:col-span-5",
+  6: "md:col-span-6",
+};
+
+export function About({ profile }: { profile: ProfileDTO }) {
+  const { about, hero } = profile;
   const card =
     "bg-card group relative overflow-hidden rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl";
 
@@ -24,8 +37,8 @@ export function About() {
     >
       <SectionHeading
         id="about-heading"
-        eyebrow="01 / About"
-        title="About Md. Asaduzzaman Rifat, PHP & Laravel Developer"
+        eyebrow={about.eyebrow || "01 / About"}
+        title={about.title}
       />
 
       <div className="grid gap-4 md:grid-cols-6">
@@ -33,86 +46,58 @@ export function About() {
           <div className={`${card} h-full`}>
             <div className="absolute -top-16 -right-16 size-48 rounded-full bg-sky-500/10 blur-2xl transition-all duration-500 group-hover:bg-sky-500/20" />
             <p className="relative text-lg leading-relaxed sm:text-xl">
-              Hello! I&apos;m{" "}
-              <strong className={gradientText}>Md. Asaduzzaman Rifat</strong>, a web
-              developer from Bangladesh, working with{" "}
-              <strong>PHP and Laravel</strong>. I enjoy building
-              dynamic web applications, developing backend functionality,
-              integrating APIs and solving real-world problems through code.
+              {about.primaryParagraph.includes(hero.name) ? (
+                <>
+                  {about.primaryParagraph.split(hero.name)[0]}
+                  <strong className={gradientText}>{hero.name}</strong>
+                  {about.primaryParagraph
+                    .split(hero.name)
+                    .slice(1)
+                    .join(hero.name)}
+                </>
+              ) : (
+                about.primaryParagraph
+              )}
             </p>
-            <p className="text-muted-foreground relative mt-4 text-lg leading-relaxed">
-              I&apos;m currently working as a Junior Software Developer at Danpite Tech Company and expanding my skills with MERN stack, Next.js and TypeScript.
-            </p>
+            {about.secondaryParagraph && (
+              <p className="text-muted-foreground relative mt-4 text-lg leading-relaxed">
+                {about.secondaryParagraph}
+              </p>
+            )}
           </div>
         </Reveal>
 
-        <Reveal delay={100} className="md:col-span-2">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-rose-500/10 text-rose-500">
-              <Zap className="size-5" />
-            </div>
-            <h3 className="font-bold">Main Stack</h3>
-            <p className="text-muted-foreground mt-1">
-              PHP &amp; Laravel
-            </p>
-          </div>
-        </Reveal>
+        {about.cards.map((item, idx) => {
+          const spanClass =
+            COL_SPAN_CLASSES[item.colSpan] || "md:col-span-2";
+          const iconTint = COLOR_STYLES[item.color] || COLOR_STYLES.sky;
+          const isPlane = item.icon === "Plane";
 
-        <Reveal delay={100} className="md:col-span-2">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-500">
-              <Sprout className="size-5" />
-            </div>
-            <h3 className="font-bold">Learning Path</h3>
-            <p className="text-muted-foreground mt-1">
-              MERN Stack, Next.js &amp; TS
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={200} className="md:col-span-2">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-500">
-              <Target className="size-5" />
-            </div>
-            <h3 className="font-bold">Career Goal</h3>
-            <p className="text-muted-foreground mt-1">
-              Becoming a versatile Full-Stack Web Developer
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={300} className="md:col-span-2">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-sky-500/10 text-sky-500">
-              <MessageCircle className="size-5" />
-            </div>
-            <h3 className="font-bold">Ask Me About</h3>
-            <p className="text-muted-foreground mt-1">
-              Laravel, PHP, REST APIs, MySQL &amp; Web Development
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={100} className="md:col-span-3">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-amber-500/10 text-amber-500">
-              <Plane className="size-5 transition-transform duration-500 group-hover:translate-x-2 group-hover:-translate-y-2" />
-            </div>
-            <h3 className="font-bold">Fun Fact</h3>
-            <p className="text-muted-foreground mt-1">I love travelling!</p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={200} className="md:col-span-3">
-          <div className={`${card} h-full`}>
-            <div className="mb-4 grid size-11 place-items-center rounded-2xl bg-fuchsia-500/10 text-fuchsia-500">
-              <MapPin className="size-5" />
-            </div>
-            <h3 className="font-bold">Based in</h3>
-            <p className="text-muted-foreground mt-1">Bangladesh</p>
-          </div>
-        </Reveal>
+          return (
+            <Reveal
+              key={`${item.title}-${idx}`}
+              delay={(idx % 3) * 100}
+              className={spanClass}
+            >
+              <div className={`${card} h-full`}>
+                <div
+                  className={`mb-4 grid size-11 place-items-center rounded-2xl ${iconTint}`}
+                >
+                  <DynamicLucideIcon
+                    name={item.icon}
+                    className={
+                      isPlane
+                        ? "size-5 transition-transform duration-500 group-hover:translate-x-2 group-hover:-translate-y-2"
+                        : "size-5"
+                    }
+                  />
+                </div>
+                <h3 className="font-bold">{item.title}</h3>
+                <p className="text-muted-foreground mt-1">{item.value}</p>
+              </div>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

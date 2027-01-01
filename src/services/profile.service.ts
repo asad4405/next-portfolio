@@ -1,3 +1,4 @@
+import { invalidateHomepageCache } from "@/lib/homepage-cache";
 import { connectDB } from "@/lib/mongodb";
 import { Profile } from "@/models";
 import type { ProfileUpdateInput } from "@/schemas/profile.schema";
@@ -11,9 +12,11 @@ export async function getProfile() {
 
 export async function upsertProfile(data: ProfileUpdateInput) {
   await connectDB();
-  return Profile.findOneAndUpdate(
+  const updated = await Profile.findOneAndUpdate(
     { key: PROFILE_KEY },
     { $set: { ...data, key: PROFILE_KEY } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
   ).lean();
+  invalidateHomepageCache();
+  return updated;
 }

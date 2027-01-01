@@ -1,3 +1,4 @@
+import { invalidateHomepageCache } from "@/lib/homepage-cache";
 import { connectDB, isValidObjectId } from "@/lib/mongodb";
 import { HttpError } from "@/lib/api-response";
 import { Training, type TrainingDocument } from "@/models";
@@ -22,6 +23,7 @@ export async function getTrainingById(id: string) {
 export async function createTraining(data: Partial<TrainingDocument>) {
   await connectDB();
   const created = await Training.create(data);
+  invalidateHomepageCache();
   return created.toObject();
 }
 
@@ -41,6 +43,7 @@ export async function updateTraining(
   if (!updated) {
     throw new HttpError(404, "Training record not found");
   }
+  invalidateHomepageCache();
   return updated;
 }
 
@@ -53,5 +56,6 @@ export async function deleteTraining(id: string) {
   if (!deleted) {
     throw new HttpError(404, "Training record not found");
   }
+  invalidateHomepageCache();
   return deleted;
 }

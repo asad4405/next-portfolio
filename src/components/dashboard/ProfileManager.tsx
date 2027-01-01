@@ -278,6 +278,42 @@ export function ProfileManager() {
                 }
               />
             </Field>
+            <Field label="Primary Button Label">
+              <TextInput
+                value={profile.hero.primaryCtaLabel ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    hero: { ...p.hero, primaryCtaLabel: e.target.value },
+                  }))
+                }
+                placeholder="Enter primary button label..."
+              />
+            </Field>
+            <Field label="Secondary Button Label">
+              <TextInput
+                value={profile.hero.secondaryCtaLabel ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    hero: { ...p.hero, secondaryCtaLabel: e.target.value },
+                  }))
+                }
+                placeholder="Enter secondary button label..."
+              />
+            </Field>
+            <Field label="Secondary Button Link" className="sm:col-span-2">
+              <TextInput
+                value={profile.hero.secondaryCtaHref ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    hero: { ...p.hero, secondaryCtaHref: e.target.value },
+                  }))
+                }
+                placeholder="Enter link URL or #section..."
+              />
+            </Field>
           </div>
           <Field label="Bio">
             <TextArea
@@ -527,7 +563,7 @@ export function ProfileManager() {
                 />
                 <TextInput
                   className="sm:col-span-2"
-                  placeholder="Icon (e.g. Zap)"
+                  placeholder="Enter icon name..."
                   value={card.icon}
                   onChange={(e) =>
                     setProfile((p) => ({
@@ -593,6 +629,30 @@ export function ProfileManager() {
         </CardHeader>
         <CardContent className="space-y-4 p-0">
           <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Heading Prefix">
+              <TextInput
+                value={profile.connect.headingPrefix ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    connect: { ...p.connect, headingPrefix: e.target.value },
+                  }))
+                }
+                placeholder="Enter heading prefix..."
+              />
+            </Field>
+            <Field label="Heading Highlight">
+              <TextInput
+                value={profile.connect.headingHighlight ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    connect: { ...p.connect, headingHighlight: e.target.value },
+                  }))
+                }
+                placeholder="Enter highlighted word..."
+              />
+            </Field>
             <Field label="Contact Email">
               <TextInput
                 type="email"
@@ -615,6 +675,22 @@ export function ProfileManager() {
                     connect: { ...p.connect, githubUrl: e.target.value },
                   }))
                 }
+                placeholder="Enter profile URL..."
+              />
+            </Field>
+            <Field
+              label="GitHub Button Label"
+              hint="Auto-derived from GitHub URL if left empty."
+            >
+              <TextInput
+                value={profile.connect.githubLabel ?? ""}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    connect: { ...p.connect, githubLabel: e.target.value },
+                  }))
+                }
+                placeholder="Enter button label..."
               />
             </Field>
             <Field label="Portfolio URL">
@@ -628,7 +704,7 @@ export function ProfileManager() {
                 }
               />
             </Field>
-            <Field label="Portfolio Label">
+            <Field label="Portfolio Label" className="sm:col-span-2">
               <TextInput
                 value={profile.connect.portfolioLabel ?? ""}
                 onChange={(e) =>
@@ -682,7 +758,7 @@ export function ProfileManager() {
               >
                 <TextInput
                   className="sm:col-span-3"
-                  placeholder="Label"
+                  placeholder="Enter link label..."
                   value={social.label}
                   onChange={(e) =>
                     setProfile((p) => ({
@@ -695,7 +771,7 @@ export function ProfileManager() {
                 />
                 <TextInput
                   className="sm:col-span-5"
-                  placeholder="https://..."
+                  placeholder="Enter URL..."
                   value={social.href}
                   onChange={(e) =>
                     setProfile((p) => ({

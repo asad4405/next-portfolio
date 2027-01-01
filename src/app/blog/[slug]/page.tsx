@@ -15,6 +15,7 @@ import {
   getCachedBlogBySlug,
   getCachedPublishedBlogs,
 } from "@/services/blog.service";
+import { getCachedHomepageData } from "@/services/homepage.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 interface BlogDetailProps {
@@ -349,7 +350,10 @@ async function BlogDetailContent({ params }: BlogDetailProps) {
 }
 
 export default async function BlogDetailPage({ params }: BlogDetailProps) {
-  const settings = await getCachedSiteSettings();
+  const [settings, homepage] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedHomepageData(),
+  ]);
   const logo = {
     lightSrc: settings.logoLightUrl,
     darkSrc: settings.logoDarkUrl,
@@ -373,7 +377,11 @@ export default async function BlogDetailPage({ params }: BlogDetailProps) {
           <BlogDetailContent params={params} />
         </Suspense>
       </main>
-      <Footer logo={logo} siteName={settings.siteName} />
+      <Footer
+        logo={logo}
+        siteName={homepage.profile.footer.copyrightName || settings.siteName}
+        tagline={homepage.profile.footer.tagline}
+      />
     </>
   );
 }

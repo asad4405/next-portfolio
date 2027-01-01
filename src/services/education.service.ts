@@ -1,3 +1,4 @@
+import { invalidateHomepageCache } from "@/lib/homepage-cache";
 import { connectDB, isValidObjectId } from "@/lib/mongodb";
 import { HttpError } from "@/lib/api-response";
 import { Education, type EducationDocument } from "@/models";
@@ -22,6 +23,7 @@ export async function getEducationById(id: string) {
 export async function createEducation(data: Partial<EducationDocument>) {
   await connectDB();
   const created = await Education.create(data);
+  invalidateHomepageCache();
   return created.toObject();
 }
 
@@ -41,6 +43,7 @@ export async function updateEducation(
   if (!updated) {
     throw new HttpError(404, "Education record not found");
   }
+  invalidateHomepageCache();
   return updated;
 }
 
@@ -53,5 +56,6 @@ export async function deleteEducation(id: string) {
   if (!deleted) {
     throw new HttpError(404, "Education record not found");
   }
+  invalidateHomepageCache();
   return deleted;
 }

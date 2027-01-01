@@ -1,3 +1,4 @@
+import { invalidateHomepageCache } from "@/lib/homepage-cache";
 import { connectDB, isValidObjectId } from "@/lib/mongodb";
 import { HttpError } from "@/lib/api-response";
 import { Experience, type ExperienceDocument } from "@/models";
@@ -24,6 +25,7 @@ export async function getExperienceById(id: string) {
 export async function createExperience(data: Partial<ExperienceDocument>) {
   await connectDB();
   const created = await Experience.create(data);
+  invalidateHomepageCache();
   return created.toObject();
 }
 
@@ -43,6 +45,7 @@ export async function updateExperience(
   if (!updated) {
     throw new HttpError(404, "Experience not found");
   }
+  invalidateHomepageCache();
   return updated;
 }
 
@@ -55,5 +58,6 @@ export async function deleteExperience(id: string) {
   if (!deleted) {
     throw new HttpError(404, "Experience not found");
   }
+  invalidateHomepageCache();
   return deleted;
 }

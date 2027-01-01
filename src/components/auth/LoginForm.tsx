@@ -96,7 +96,7 @@ export function LoginForm({ logo }: { logo?: BrandLogoProps }) {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@example.com"
+                placeholder="Enter your email..."
               />
             </Field>
 
@@ -107,7 +107,7 @@ export function LoginForm({ logo }: { logo?: BrandLogoProps }) {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter your password..."
               />
             </Field>
 

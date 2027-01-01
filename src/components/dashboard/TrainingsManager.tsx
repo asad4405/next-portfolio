@@ -234,7 +234,7 @@ export function TrainingsManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, title: e.target.value }))
                     }
-                    placeholder="PHP & Laravel Web Development"
+                    placeholder="Enter course / training title..."
                   />
                 </Field>
                 <Field label="Institution">
@@ -247,7 +247,7 @@ export function TrainingsManager() {
                         institution: e.target.value,
                       }))
                     }
-                    placeholder="Creative IT Institute"
+                    placeholder="Enter institution name..."
                   />
                 </Field>
                 <Field label="Topic">
@@ -257,7 +257,7 @@ export function TrainingsManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, topic: e.target.value }))
                     }
-                    placeholder="Professional Backend & Full-Stack Development"
+                    placeholder="Enter topic..."
                   />
                 </Field>
                 <Field label="Display Order">
@@ -298,7 +298,7 @@ export function TrainingsManager() {
                 label="Covered Skills / Modules"
                 values={form.skills}
                 onChange={(skills) => setForm((prev) => ({ ...prev, skills }))}
-                placeholder="e.g. RESTful APIs, OOP, MySQL"
+                placeholder="Add a skill or module..."
               />
 
               <div className="flex justify-end gap-2 pt-2">

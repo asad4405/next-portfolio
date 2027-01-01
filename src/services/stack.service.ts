@@ -1,3 +1,4 @@
+import { invalidateHomepageCache } from "@/lib/homepage-cache";
 import { connectDB, isValidObjectId } from "@/lib/mongodb";
 import { HttpError } from "@/lib/api-response";
 import { Stack, type StackDocument } from "@/models";
@@ -22,6 +23,7 @@ export async function getStackById(id: string) {
 export async function createStack(data: Partial<StackDocument>) {
   await connectDB();
   const created = await Stack.create(data);
+  invalidateHomepageCache();
   return created.toObject();
 }
 
@@ -38,6 +40,7 @@ export async function updateStack(id: string, data: Partial<StackDocument>) {
   if (!updated) {
     throw new HttpError(404, "Stack category not found");
   }
+  invalidateHomepageCache();
   return updated;
 }
 
@@ -50,5 +53,6 @@ export async function deleteStack(id: string) {
   if (!deleted) {
     throw new HttpError(404, "Stack category not found");
   }
+  invalidateHomepageCache();
   return deleted;
 }

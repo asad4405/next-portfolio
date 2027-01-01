@@ -238,7 +238,7 @@ export function StacksManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, title: e.target.value }))
                     }
-                    placeholder="e.g. Frontend"
+                    placeholder="Enter category title..."
                   />
                 </Field>
                 <Field label="Icon">
@@ -297,7 +297,7 @@ export function StacksManager() {
                 label="Technologies / Tools"
                 values={form.items}
                 onChange={(items) => setForm((prev) => ({ ...prev, items }))}
-                placeholder="e.g. Next.js, Laravel, MongoDB"
+                placeholder="Add a skill or tool..."
               />
 
               <div className="flex justify-end gap-2 pt-2">

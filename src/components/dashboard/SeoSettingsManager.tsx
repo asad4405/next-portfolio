@@ -404,7 +404,7 @@ export function SeoSettingsManager() {
             onChange={(siteAlternateNames) =>
               setSettings((s) => ({ ...s, siteAlternateNames }))
             }
-            placeholder="e.g. Asaduzzaman Rifat, asad4405"
+            placeholder="Add alternate site name..."
           />
         </CardContent>
       </Card>
@@ -469,7 +469,7 @@ export function SeoSettingsManager() {
                         [config.field]: e.target.value,
                       }))
                     }
-                    placeholder="/logo-light.svg or https://..."
+                    placeholder="Enter image URL or upload..."
                   />
 
                   <div className="flex flex-wrap gap-2">
@@ -637,7 +637,7 @@ export function SeoSettingsManager() {
                     googleSiteVerification: e.target.value,
                   }))
                 }
-                placeholder="Optional verification code"
+                placeholder="Enter verification code..."
               />
             </Field>
             <Field label="Bing Webmaster Verification Code">
@@ -649,7 +649,7 @@ export function SeoSettingsManager() {
                     bingSiteVerification: e.target.value,
                   }))
                 }
-                placeholder="Optional verification code"
+                placeholder="Enter verification code..."
               />
             </Field>
           </div>
@@ -664,7 +664,7 @@ export function SeoSettingsManager() {
                     themeColorLight: e.target.value,
                   }))
                 }
-                placeholder="#ffffff"
+                placeholder="Enter hex color..."
               />
             </Field>
             <Field label="Theme Color (Dark)">
@@ -673,7 +673,7 @@ export function SeoSettingsManager() {
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, themeColorDark: e.target.value }))
                 }
-                placeholder="#090d16"
+                placeholder="Enter hex color..."
               />
             </Field>
             <Field label="Manifest BG Color">
@@ -685,7 +685,7 @@ export function SeoSettingsManager() {
                     manifestBgColor: e.target.value,
                   }))
                 }
-                placeholder="#0a0a0a"
+                placeholder="Enter hex color..."
               />
             </Field>
             <Field label="Manifest Theme Color">
@@ -697,7 +697,7 @@ export function SeoSettingsManager() {
                     manifestThemeColor: e.target.value,
                   }))
                 }
-                placeholder="#0284c7"
+                placeholder="Enter hex color..."
               />
             </Field>
           </div>
@@ -855,7 +855,7 @@ export function SeoSettingsManager() {
             onChange={(sameAs) =>
               setSettings((s) => ({ ...s, person: { ...s.person, sameAs } }))
             }
-            placeholder="https://github.com/..."
+            placeholder="Enter social profile URL..."
           />
         </CardContent>
       </Card>

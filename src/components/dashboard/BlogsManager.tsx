@@ -460,7 +460,7 @@ export function BlogsManager() {
                       clearFieldError("title");
                       setForm((prev) => ({ ...prev, title: e.target.value }));
                     }}
-                    placeholder="Building a Portfolio Backend with Next.js 16 & MongoDB"
+                    placeholder="Enter post title..."
                   />
                   {fieldError("title") && (
                     <span className="text-destructive text-xs font-medium">
@@ -478,7 +478,7 @@ export function BlogsManager() {
                       clearFieldError("slug");
                       setForm((prev) => ({ ...prev, slug: e.target.value }));
                     }}
-                    placeholder="nextjs-16-mongodb-backend"
+                    placeholder="Enter custom URL slug (optional)..."
                   />
                   {fieldError("slug") && (
                     <span className="text-destructive text-xs font-medium">
@@ -494,7 +494,7 @@ export function BlogsManager() {
                       clearFieldError("category");
                       setForm((prev) => ({ ...prev, category: e.target.value }));
                     }}
-                    placeholder="Daily Life / Travel / Thoughts / Laravel / Next.js"
+                    placeholder="Enter category..."
                   />
                   {fieldError("category") && (
                     <span className="text-destructive text-xs font-medium">
@@ -513,7 +513,7 @@ export function BlogsManager() {
                           coverImage: e.target.value,
                         }));
                       }}
-                      placeholder="https://i.ibb.co/..."
+                      placeholder="Enter image URL or upload..."
                     />
                     <label className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors">
                       <Upload className="size-3.5" />
@@ -572,7 +572,7 @@ export function BlogsManager() {
                           readTime: e.target.value,
                         }));
                       }}
-                      placeholder="4 min read"
+                      placeholder="Enter read time..."
                     />
                     {fieldError("readTime") && (
                       <span className="text-destructive text-xs font-medium">
@@ -594,7 +594,7 @@ export function BlogsManager() {
                     clearFieldError("excerpt");
                     setForm((prev) => ({ ...prev, excerpt: e.target.value }));
                   }}
-                  placeholder="Short engaging summary of your post..."
+                  placeholder="Enter a short summary..."
                 />
                 {fieldError("excerpt") && (
                   <span className="text-destructive text-xs font-medium">
@@ -634,7 +634,7 @@ export function BlogsManager() {
                     clearFieldError("content");
                     setForm((prev) => ({ ...prev, content: e.target.value }));
                   }}
-                  placeholder={"## Introduction\n\nWrite your full blog post here..."}
+                  placeholder="Write your full post content..."
                 />
                 {fieldError("content") && (
                   <span className="text-destructive block text-xs font-medium">
@@ -652,7 +652,7 @@ export function BlogsManager() {
                 label="Tags"
                 values={form.tags}
                 onChange={(tags) => setForm((prev) => ({ ...prev, tags }))}
-                placeholder="e.g. nextjs, mongodb, laravel"
+                placeholder="Add a tag and press Enter..."
               />
 
               {/* Visibility Toggles */}
@@ -738,7 +738,7 @@ export function BlogsManager() {
                             seo: { ...prev.seo, ogImage: e.target.value },
                           }));
                         }}
-                        placeholder="https://i.ibb.co/..."
+                        placeholder="Enter image URL or upload..."
                       />
                       <label className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors">
                         <Upload className="size-3.5" />

@@ -8,11 +8,16 @@ import BlogSection from "@/components/blog/BlogSection";
 import Connect from "@/components/Connect";
 import Footer from "@/components/Footer";
 import { getCachedHomeBlogs } from "@/services/blog.service";
+import { getCachedHomepageData } from "@/services/homepage.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export default async function Home() {
-  const settings = await getCachedSiteSettings();
+  const [settings, homepage] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedHomepageData(),
+  ]);
   const homeBlogs = await getCachedHomeBlogs(settings.homeBlogLimit);
+
   const logo = {
     lightSrc: settings.logoLightUrl,
     darkSrc: settings.logoDarkUrl,
@@ -23,15 +28,22 @@ export default async function Home() {
     <>
       <Navbar logo={logo} />
       <main id="main" className="flex-1">
-        <Hero />
-        <About />
-        <Stack />
-        <Experience />
-        <Education />
+        <Hero profile={homepage.profile} />
+        <About profile={homepage.profile} />
+        <Stack items={homepage.stacks} />
+        <Experience items={homepage.experiences} />
+        <Education
+          education={homepage.education}
+          trainings={homepage.trainings}
+        />
         <BlogSection posts={homeBlogs} />
-        <Connect />
+        <Connect profile={homepage.profile} />
       </main>
-      <Footer logo={logo} siteName={settings.siteName} />
+      <Footer
+        logo={logo}
+        siteName={homepage.profile.footer.copyrightName || settings.siteName}
+        tagline={homepage.profile.footer.tagline}
+      />
     </>
   );
 }

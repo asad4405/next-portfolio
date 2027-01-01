@@ -1,21 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Rocket } from "lucide-react";
 import { BrandLogo, type BrandLogoProps } from "@/components/BrandLogo";
+
+const noopSubscribe = () => () => {};
+const getClientYear = () => String(new Date().getFullYear());
+const getServerYear = () => "2027";
 
 export function Footer({
   logo,
   siteName = "Md. Asaduzzaman Rifat",
+  tagline = "Keep Learning · Keep Building · Keep Growing",
 }: {
   logo?: BrandLogoProps;
   siteName?: string;
+  tagline?: string;
 }) {
-  const [currentYear, setCurrentYear] = useState<number>(2026);
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const currentYear = useSyncExternalStore(
+    noopSubscribe,
+    getClientYear,
+    getServerYear
+  );
 
   return (
     <footer className="border-t">
@@ -31,10 +37,12 @@ export function Footer({
             © {currentYear} {siteName}. All rights reserved.
           </p>
         </div>
-        <p className="flex items-center gap-2 font-medium">
-          <Rocket className="size-4 text-sky-500" />
-          Keep Learning · Keep Building · Keep Growing
-        </p>
+        {tagline && (
+          <p className="flex items-center gap-2 font-medium">
+            <Rocket className="size-4 text-sky-500" />
+            {tagline}
+          </p>
+        )}
       </div>
     </footer>
   );

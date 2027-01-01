@@ -227,7 +227,7 @@ export function ExperiencesManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, role: e.target.value }))
                     }
-                    placeholder="Junior Software Developer"
+                    placeholder="Enter job title / role..."
                   />
                 </Field>
                 <Field label="Company">
@@ -237,7 +237,7 @@ export function ExperiencesManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, company: e.target.value }))
                     }
-                    placeholder="Danpite Tech Company"
+                    placeholder="Enter company name..."
                   />
                 </Field>
                 <Field label="Period">
@@ -247,7 +247,7 @@ export function ExperiencesManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, period: e.target.value }))
                     }
-                    placeholder="2025 – Present"
+                    placeholder="Enter period..."
                   />
                 </Field>
                 <Field label="Location">
@@ -256,7 +256,7 @@ export function ExperiencesManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, location: e.target.value }))
                     }
-                    placeholder="Bangladesh"
+                    placeholder="Enter location..."
                   />
                 </Field>
                 <Field label="Status Badge">
@@ -265,7 +265,7 @@ export function ExperiencesManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, status: e.target.value }))
                     }
-                    placeholder="Currently Working / Completed"
+                    placeholder="Enter status..."
                   />
                 </Field>
                 <Field label="Display Order">
@@ -305,7 +305,7 @@ export function ExperiencesManager() {
                       description: e.target.value,
                     }))
                   }
-                  placeholder="Summary of your role and impact..."
+                  placeholder="Enter role description..."
                 />
               </Field>
 
@@ -323,7 +323,7 @@ export function ExperiencesManager() {
                 onChange={(technologies) =>
                   setForm((prev) => ({ ...prev, technologies }))
                 }
-                placeholder="e.g. PHP, Laravel, MySQL"
+                placeholder="Add a technology and press Enter..."
               />
 
               <div className="flex justify-end gap-2 pt-2">

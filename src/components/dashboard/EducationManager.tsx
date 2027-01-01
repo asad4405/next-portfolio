@@ -219,7 +219,7 @@ export function EducationManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, degree: e.target.value }))
                     }
-                    placeholder="B.Sc (Honours)"
+                    placeholder="Enter degree..."
                   />
                 </Field>
                 <Field label="Field / Group">
@@ -228,7 +228,7 @@ export function EducationManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, field: e.target.value }))
                     }
-                    placeholder="Science"
+                    placeholder="Enter field or group..."
                   />
                 </Field>
                 <Field label="Institution">
@@ -241,7 +241,7 @@ export function EducationManager() {
                         institution: e.target.value,
                       }))
                     }
-                    placeholder="National University"
+                    placeholder="Enter institution name..."
                   />
                 </Field>
                 <Field label="Location">
@@ -251,7 +251,7 @@ export function EducationManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, location: e.target.value }))
                     }
-                    placeholder="Bangladesh"
+                    placeholder="Enter location..."
                   />
                 </Field>
                 <Field label="Period">
@@ -261,7 +261,7 @@ export function EducationManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, period: e.target.value }))
                     }
-                    placeholder="2022 – Running"
+                    placeholder="Enter period..."
                   />
                 </Field>
                 <Field label="Status">
@@ -270,7 +270,7 @@ export function EducationManager() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, status: e.target.value }))
                     }
-                    placeholder="Completed / Running"
+                    placeholder="Enter status..."
                   />
                 </Field>
                 <Field label="Display Order">
@@ -296,7 +296,7 @@ export function EducationManager() {
                       description: e.target.value,
                     }))
                   }
-                  placeholder="Optional details..."
+                  placeholder="Enter optional details..."
                 />
               </Field>
               <div className="flex justify-end gap-2 pt-2">

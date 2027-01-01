@@ -10,6 +10,7 @@ import {
   resolveAbsoluteUrl,
 } from "@/lib/site-settings-defaults";
 import { getCachedPublishedBlogs } from "@/services/blog.service";
+import { getCachedHomepageData } from "@/services/homepage.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,8 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const [settings, posts] = await Promise.all([
+  const [settings, homepage, posts] = await Promise.all([
     getCachedSiteSettings(),
+    getCachedHomepageData(),
     getCachedPublishedBlogs(),
   ]);
 
@@ -120,7 +122,11 @@ export default async function BlogPage() {
           </div>
         </div>
       </main>
-      <Footer logo={logo} siteName={settings.siteName} />
+      <Footer
+        logo={logo}
+        siteName={homepage.profile.footer.copyrightName || settings.siteName}
+        tagline={homepage.profile.footer.tagline}
+      />
     </>
   );
 }
