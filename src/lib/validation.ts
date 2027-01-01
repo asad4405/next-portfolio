@@ -10,14 +10,31 @@ export async function parseJsonBody<T extends z.ZodType>(
 
   if (!result.success) {
     const details: Record<string, string[]> = {};
+    const messages: string[] = [];
+
     for (const issue of result.error.issues) {
       const path = issue.path.length > 0 ? issue.path.join(".") : "_root";
       if (!details[path]) {
         details[path] = [];
       }
       details[path].push(issue.message);
+
+      const label =
+        path === "_root"
+          ? ""
+          : `${path
+              .replace(/\./g, " ")
+              .replace(/([a-z])([A-Z])/g, "$1 $2")
+              .replace(/^./, (ch) => ch.toUpperCase())}: `;
+      messages.push(`${label}${issue.message}`);
     }
-    throw new HttpError(400, "Validation failed", details);
+
+    const summary =
+      messages.length > 0
+        ? `Validation failed — ${messages.join(" | ")}`
+        : "Validation failed";
+
+    throw new HttpError(400, summary, details);
   }
 
   return result.data;

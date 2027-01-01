@@ -88,10 +88,25 @@ export function BlogsManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [status, setStatus] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  function clearFieldError(field: string) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
+  function fieldError(field: string): string | null {
+    const errs = fieldErrors[field];
+    return errs && errs.length > 0 ? errs[0] : null;
+  }
 
   async function refreshBlogs() {
     const res = await fetch("/api/blogs?all=true", { cache: "no-store" });
@@ -177,12 +192,14 @@ export function BlogsManager() {
   function startCreate() {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setFieldErrors({});
     setShowForm(true);
     setStatus(null);
   }
 
   function startEdit(record: BlogRecord) {
     setEditingId(record._id);
+    setFieldErrors({});
     setForm({
       title: record.title,
       slug: record.slug,
@@ -266,6 +283,7 @@ export function BlogsManager() {
     e.preventDefault();
     setSaving(true);
     setStatus(null);
+    setFieldErrors({});
 
     try {
       const url = editingId ? `/api/blogs/${editingId}` : "/api/blogs";
@@ -277,12 +295,16 @@ export function BlogsManager() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
+        if (json.details && typeof json.details === "object") {
+          setFieldErrors(json.details as Record<string, string[]>);
+        }
         throw new Error(json.error || "Save failed");
       }
       setStatus({
         type: "success",
         message: editingId ? "Blog post updated." : "Blog post created.",
       });
+      setFieldErrors({});
       setShowForm(false);
       setEditingId(null);
       setForm(EMPTY_FORM);
@@ -292,6 +314,7 @@ export function BlogsManager() {
         type: "error",
         message: err instanceof Error ? err.message : "Save failed",
       });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setSaving(false);
     }
@@ -410,16 +433,40 @@ export function BlogsManager() {
           </CardHeader>
           <CardContent className="p-0">
             <form onSubmit={handleSubmit} className="space-y-5">
+              {Object.keys(fieldErrors).length > 0 && (
+                <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm">
+                  <p className="font-semibold">
+                    Please fix the following errors:
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs">
+                    {Object.entries(fieldErrors).map(([key, msgs]) => (
+                      <li key={key}>
+                        <strong className="capitalize">
+                          {key.replace(/\./g, " ")}:
+                        </strong>{" "}
+                        {msgs.join(", ")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Title" className="sm:col-span-2">
                   <TextInput
                     required
                     value={form.title}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, title: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      clearFieldError("title");
+                      setForm((prev) => ({ ...prev, title: e.target.value }));
+                    }}
                     placeholder="Building a Portfolio Backend with Next.js 16 & MongoDB"
                   />
+                  {fieldError("title") && (
+                    <span className="text-destructive text-xs font-medium">
+                      {fieldError("title")}
+                    </span>
+                  )}
                 </Field>
                 <Field
                   label="URL Slug"
@@ -427,32 +474,45 @@ export function BlogsManager() {
                 >
                   <TextInput
                     value={form.slug}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, slug: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      clearFieldError("slug");
+                      setForm((prev) => ({ ...prev, slug: e.target.value }));
+                    }}
                     placeholder="nextjs-16-mongodb-backend"
                   />
+                  {fieldError("slug") && (
+                    <span className="text-destructive text-xs font-medium">
+                      {fieldError("slug")}
+                    </span>
+                  )}
                 </Field>
                 <Field label="Category">
                   <TextInput
                     required
                     value={form.category}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, category: e.target.value }))
-                    }
-                    placeholder="Laravel / Next.js / MongoDB"
+                    onChange={(e) => {
+                      clearFieldError("category");
+                      setForm((prev) => ({ ...prev, category: e.target.value }));
+                    }}
+                    placeholder="Daily Life / Travel / Thoughts / Laravel / Next.js"
                   />
+                  {fieldError("category") && (
+                    <span className="text-destructive text-xs font-medium">
+                      {fieldError("category")}
+                    </span>
+                  )}
                 </Field>
                 <Field label="Cover Image (ImgBB Upload or URL)">
                   <div className="flex gap-2">
                     <TextInput
                       value={form.coverImage}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("coverImage");
                         setForm((prev) => ({
                           ...prev,
                           coverImage: e.target.value,
-                        }))
-                      }
+                        }));
+                      }}
                       placeholder="https://i.ibb.co/..."
                     />
                     <label className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors">
@@ -464,12 +524,18 @@ export function BlogsManager() {
                         accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
                         disabled={uploadingTarget !== null}
                         onChange={(e) => {
+                          clearFieldError("coverImage");
                           void uploadToImgBB("cover", e.target.files?.[0]);
                           e.target.value = "";
                         }}
                       />
                     </label>
                   </div>
+                  {fieldError("coverImage") && (
+                    <span className="text-destructive text-xs font-medium">
+                      {fieldError("coverImage")}
+                    </span>
+                  )}
                   {form.coverImage && (
                     <div className="mt-2 overflow-hidden rounded-xl border">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -485,44 +551,62 @@ export function BlogsManager() {
                   <Field label="Author">
                     <TextInput
                       value={form.author}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, author: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        clearFieldError("author");
+                        setForm((prev) => ({ ...prev, author: e.target.value }));
+                      }}
                     />
+                    {fieldError("author") && (
+                      <span className="text-destructive text-xs font-medium">
+                        {fieldError("author")}
+                      </span>
+                    )}
                   </Field>
                   <Field label="Read Time" hint="Auto if empty">
                     <TextInput
                       value={form.readTime}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("readTime");
                         setForm((prev) => ({
                           ...prev,
                           readTime: e.target.value,
-                        }))
-                      }
+                        }));
+                      }}
                       placeholder="4 min read"
                     />
+                    {fieldError("readTime") && (
+                      <span className="text-destructive text-xs font-medium">
+                        {fieldError("readTime")}
+                      </span>
+                    )}
                   </Field>
                 </div>
               </div>
 
               <Field
                 label="Excerpt (Summary)"
-                hint="Shown on blog cards and used as fallback meta description."
+                hint={`${form.excerpt.trim().length}/500 characters (minimum 10). Shown on blog cards & fallback meta description.`}
               >
                 <TextArea
                   required
                   value={form.excerpt}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, excerpt: e.target.value }))
-                  }
-                  placeholder="Short engaging summary of your article..."
+                  onChange={(e) => {
+                    clearFieldError("excerpt");
+                    setForm((prev) => ({ ...prev, excerpt: e.target.value }));
+                  }}
+                  placeholder="Short engaging summary of your post..."
                 />
+                {fieldError("excerpt") && (
+                  <span className="text-destructive text-xs font-medium">
+                    {fieldError("excerpt")}
+                  </span>
+                )}
               </Field>
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-foreground text-sm font-medium">
-                    Full Article Content (Markdown supported)
+                    Full Post Content (Markdown supported)
                   </span>
                   <label className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors">
                     <ImagePlus className="size-3.5" />
@@ -535,6 +619,7 @@ export function BlogsManager() {
                       accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
                       disabled={uploadingTarget !== null}
                       onChange={(e) => {
+                        clearFieldError("content");
                         void uploadToImgBB("content", e.target.files?.[0]);
                         e.target.value = "";
                       }}
@@ -545,15 +630,21 @@ export function BlogsManager() {
                   required
                   className="min-h-64 font-mono text-xs"
                   value={form.content}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, content: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    clearFieldError("content");
+                    setForm((prev) => ({ ...prev, content: e.target.value }));
+                  }}
                   placeholder={"## Introduction\n\nWrite your full blog post here..."}
                 />
+                {fieldError("content") && (
+                  <span className="text-destructive block text-xs font-medium">
+                    {fieldError("content")}
+                  </span>
+                )}
                 <p className="text-muted-foreground text-xs">
-                  Supports ## headings, **bold**, *italic*, `inline code`,
-                  ```code blocks```, - lists, &gt; quotes, [links](url),
-                  ![img](url).
+                  {form.content.trim().length} characters (minimum 20). Supports
+                  ## headings, **bold**, *italic*, `inline code`, ```code
+                  blocks```, - lists, &gt; quotes, [links](url), ![img](url).
                 </p>
               </div>
 
@@ -640,12 +731,13 @@ export function BlogsManager() {
                     <div className="flex gap-2">
                       <TextInput
                         value={form.seo.ogImage}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          clearFieldError("seo.ogImage");
                           setForm((prev) => ({
                             ...prev,
                             seo: { ...prev.seo, ogImage: e.target.value },
-                          }))
-                        }
+                          }));
+                        }}
                         placeholder="https://i.ibb.co/..."
                       />
                       <label className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors">
@@ -657,37 +749,50 @@ export function BlogsManager() {
                           accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
                           disabled={uploadingTarget !== null}
                           onChange={(e) => {
+                            clearFieldError("seo.ogImage");
                             void uploadToImgBB("og", e.target.files?.[0]);
                             e.target.value = "";
                           }}
                         />
                       </label>
                     </div>
+                    {fieldError("seo.ogImage") && (
+                      <span className="text-destructive text-xs font-medium">
+                        {fieldError("seo.ogImage")}
+                      </span>
+                    )}
                   </Field>
                 </div>
                 <Field
                   label="Meta Description"
-                  hint="Defaults to excerpt if empty."
+                  hint={`${form.seo.metaDescription.trim().length}/500 characters. Defaults to excerpt if empty.`}
                 >
                   <TextArea
                     value={form.seo.metaDescription}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      clearFieldError("seo.metaDescription");
                       setForm((prev) => ({
                         ...prev,
                         seo: { ...prev.seo, metaDescription: e.target.value },
-                      }))
-                    }
+                      }));
+                    }}
                   />
+                  {fieldError("seo.metaDescription") && (
+                    <span className="text-destructive text-xs font-medium">
+                      {fieldError("seo.metaDescription")}
+                    </span>
+                  )}
                 </Field>
                 <TagListInput
                   label="SEO Keywords"
                   values={form.seo.metaKeywords}
-                  onChange={(metaKeywords) =>
+                  onChange={(metaKeywords) => {
+                    clearFieldError("seo.metaKeywords");
                     setForm((prev) => ({
                       ...prev,
                       seo: { ...prev.seo, metaKeywords },
-                    }))
-                  }
+                    }));
+                  }}
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field
@@ -696,13 +801,19 @@ export function BlogsManager() {
                   >
                     <TextInput
                       value={form.seo.canonicalUrl}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("seo.canonicalUrl");
                         setForm((prev) => ({
                           ...prev,
                           seo: { ...prev.seo, canonicalUrl: e.target.value },
-                        }))
-                      }
+                        }));
+                      }}
                     />
+                    {fieldError("seo.canonicalUrl") && (
+                      <span className="text-destructive text-xs font-medium">
+                        {fieldError("seo.canonicalUrl")}
+                      </span>
+                    )}
                   </Field>
                   <label className="mt-6 inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
                     <input

@@ -15,8 +15,8 @@ import { getCachedSiteSettings } from "@/services/settings.service";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getCachedSiteSettings();
   const baseUrl = normalizeSiteUrl(settings.siteUrl);
-  const title = "Blog & Articles";
-  const description = `Technical articles, tutorials, and developer notes on PHP, Laravel, Next.js, TypeScript, and MongoDB by ${settings.siteName}.`;
+  const title = "Blog & Journal";
+  const description = `Personal updates, thoughts, travel stories, and practical tech notes on web development by ${settings.siteName}.`;
   const ogImage = resolveAbsoluteUrl(baseUrl, settings.ogImageUrl);
 
   return {
@@ -61,7 +61,7 @@ export default async function BlogPage() {
     "@type": "Blog",
     "@id": `${baseUrl}/blog#blog`,
     name: `${settings.siteName} - Blog`,
-    description: `Articles and developer notes by ${settings.siteName}.`,
+    description: `Stories, daily updates, and developer notes by ${settings.siteName}.`,
     url: `${baseUrl}/blog`,
     inLanguage: settings.language,
     publisher: { "@id": `${baseUrl}/#person` },
@@ -104,14 +104,14 @@ export default async function BlogPage() {
           <div className="mt-6 max-w-2xl">
             <span className="bg-card/70 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wider text-sky-600 uppercase backdrop-blur-md dark:text-sky-400">
               <BookOpen className="size-3.5" />
-              Blog &amp; Notes
+              Blog &amp; Journal
             </span>
             <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-6xl">
-              Articles &amp; <span className={gradientText}>Insights</span>
+              Stories, Updates &amp; <span className={gradientText}>Notes</span>
             </h1>
             <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-              Practical write-ups on PHP, Laravel, Next.js, TypeScript, MongoDB,
-              and lessons learned while building real-world web apps.
+              A mix of daily life updates, travel moments, personal thoughts,
+              and lessons learned from coding and building web apps.
             </p>
           </div>
 

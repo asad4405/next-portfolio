@@ -60,8 +60,8 @@ export function BlogListClient({ posts }: { posts: BlogDTO[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search articles..."
-            aria-label="Search blog articles"
+            placeholder="Search posts..."
+            aria-label="Search blog posts"
             className="bg-card border-input text-foreground placeholder:text-muted-foreground focus-visible:border-sky-500 focus-visible:ring-sky-500/20 h-10 w-full rounded-full border pr-9 pl-10 text-sm outline-none transition-colors focus-visible:ring-3"
           />
           {query && (
@@ -81,11 +81,11 @@ export function BlogListClient({ posts }: { posts: BlogDTO[] }) {
       {filtered.length === 0 ? (
         <div className="bg-card rounded-3xl border border-dashed p-12 text-center">
           <p className="text-foreground text-lg font-semibold">
-            No articles found
+            No posts found
           </p>
           <p className="text-muted-foreground mt-1 text-sm">
             {posts.length === 0
-              ? "New articles are coming soon. Check back later!"
+              ? "New posts and updates are coming soon. Check back later!"
               : "Try clearing your search or choosing another category."}
           </p>
         </div>

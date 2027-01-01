@@ -21,14 +21,14 @@ export function BlogSection({ posts }: { posts: BlogDTO[] }) {
           <SectionHeading
             id="blog-heading"
             eyebrow="05 / Blog"
-            title="Latest Articles & Developer Notes"
+            title="Latest Posts, Stories & Notes"
           />
           <Link
             href="/blog"
             className="bg-card hover:bg-accent group inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-all hover:-translate-y-0.5"
           >
             <BookOpen className="size-4 text-sky-500" />
-            View All Articles
+            View All Posts
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
