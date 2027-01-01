@@ -7,7 +7,9 @@ import {
   Experience,
   Education,
   Training,
+  SiteSettings,
 } from "../models";
+import { DEFAULT_SITE_SETTINGS } from "../lib/site-settings-defaults";
 
 function loadEnvFiles() {
   for (const file of [".env.local", ".env"]) {
@@ -393,6 +395,13 @@ async function seed() {
   await Training.deleteMany({});
   await Training.insertMany(seedTrainings);
   console.log(`Seeded ${seedTrainings.length} trainings.`);
+
+  await SiteSettings.findOneAndUpdate(
+    { key: "main" },
+    { $set: { key: "main", ...DEFAULT_SITE_SETTINGS } },
+    { upsert: true, new: true, runValidators: true }
+  );
+  console.log("Seeded SEO & branding site settings.");
 
   console.log("Done!");
 }

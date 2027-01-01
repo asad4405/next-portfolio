@@ -1,23 +1,25 @@
 import type { MetadataRoute } from "next";
+import { getCachedSiteSettings } from "@/services/settings.service";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const settings = await getCachedSiteSettings();
+
   return {
-    name: "Md. Asaduzzaman Rifat - Portfolio",
-    short_name: "Asaduzzaman Rifat",
-    description:
-      "Official portfolio of Md. Asaduzzaman Rifat (asad4405), Junior Software Developer at Danpite Tech Company and PHP & Laravel Developer from Bangladesh.",
+    name: settings.siteName,
+    short_name: settings.siteShortName || settings.siteName,
+    description: settings.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0284c7",
+    background_color: settings.manifestBgColor,
+    theme_color: settings.manifestThemeColor,
     icons: [
       {
-        src: "/favicon.svg",
+        src: settings.faviconSvgUrl,
         sizes: "any",
         type: "image/svg+xml",
       },
       {
-        src: "/favicon.ico",
+        src: settings.faviconIcoUrl,
         sizes: "any",
         type: "image/x-icon",
       },

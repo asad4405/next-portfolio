@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Lock, LogIn } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { BrandLogo, type BrandLogoProps } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, StatusBanner, TextInput } from "@/components/dashboard/FormControls";
@@ -17,7 +17,7 @@ function getSafeCallbackUrl(raw: string | null): string {
   return raw;
 }
 
-export function LoginForm() {
+export function LoginForm({ logo }: { logo?: BrandLogoProps }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
@@ -66,21 +66,11 @@ export function LoginForm() {
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <Link href="/" className="transition-opacity hover:opacity-90">
-            <Image
-              src="/logo-light.svg"
-              alt="ASAD"
-              width={120}
-              height={32}
-              className="h-8 w-auto dark:hidden"
-              priority
-            />
-            <Image
-              src="/logo-dark.svg"
-              alt="ASAD"
-              width={120}
-              height={32}
-              className="hidden h-8 w-auto dark:block"
-              priority
+            <BrandLogo
+              lightSrc={logo?.lightSrc}
+              darkSrc={logo?.darkSrc}
+              alt={logo?.alt ?? "Admin"}
+              className="h-8"
             />
           </Link>
           <div className="bg-card/80 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-medium backdrop-blur-md">

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Award,
   Briefcase,
   ExternalLink,
+  Globe,
   GraduationCap,
   Layers,
   LayoutDashboard,
@@ -19,11 +19,13 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { authClient } from "@/lib/auth-client";
+import { BrandLogo, type BrandLogoProps } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { label: "SEO & Branding", href: "/dashboard/seo", icon: Globe },
   { label: "Profile", href: "/dashboard/profile", icon: UserCircle },
   { label: "Tech Stack", href: "/dashboard/stacks", icon: Layers },
   { label: "Experiences", href: "/dashboard/experiences", icon: Briefcase },
@@ -34,9 +36,11 @@ const NAV_ITEMS = [
 
 export function DashboardShell({
   user,
+  logo,
   children,
 }: {
   user: { name: string; email: string };
+  logo?: BrandLogoProps;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -64,21 +68,11 @@ export function DashboardShell({
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b px-5">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Image
-            src="/logo-light.svg"
-            alt="ASAD"
-            width={100}
-            height={28}
-            className="h-7 w-auto dark:hidden"
-            priority
-          />
-          <Image
-            src="/logo-dark.svg"
-            alt="ASAD"
-            width={100}
-            height={28}
-            className="hidden h-7 w-auto dark:block"
-            priority
+          <BrandLogo
+            lightSrc={logo?.lightSrc}
+            darkSrc={logo?.darkSrc}
+            alt={logo?.alt ?? "Admin"}
+            className="h-7"
           />
         </Link>
         <button

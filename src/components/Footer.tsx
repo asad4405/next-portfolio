@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { Rocket } from "lucide-react";
+import { BrandLogo, type BrandLogoProps } from "@/components/BrandLogo";
 
-export function Footer() {
+export function Footer({
+  logo,
+  siteName = "Md. Asaduzzaman Rifat",
+}: {
+  logo?: BrandLogoProps;
+  siteName?: string;
+}) {
   const [currentYear, setCurrentYear] = useState<number>(2026);
 
   useEffect(() => {
@@ -15,22 +21,14 @@ export function Footer() {
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
         <div className="flex items-center gap-3">
-          <Image
-            src="/logo-light.svg"
-            alt="ASAD"
-            width={90}
-            height={24}
-            className="h-6 w-auto dark:hidden"
-          />
-          <Image
-            src="/logo-dark.svg"
-            alt="ASAD"
-            width={90}
-            height={24}
-            className="hidden h-6 w-auto dark:block"
+          <BrandLogo
+            lightSrc={logo?.lightSrc}
+            darkSrc={logo?.darkSrc}
+            alt={logo?.alt ?? siteName}
+            className="h-6"
           />
           <p className="text-muted-foreground">
-            © {currentYear} Md. Asaduzzaman Rifat. All rights reserved.
+            © {currentYear} {siteName}. All rights reserved.
           </p>
         </div>
         <p className="flex items-center gap-2 font-medium">

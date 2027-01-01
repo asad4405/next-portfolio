@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import {
+  normalizeSiteUrl,
+  resolveAbsoluteUrl,
+} from "@/lib/site-settings-defaults";
+import { getCachedSiteSettings } from "@/services/settings.service";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,261 +19,198 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-/* ------------------------------------------------------------------ */
-/* SEO constants                                                       */
-/* ------------------------------------------------------------------ */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getCachedSiteSettings();
+  const baseUrl = normalizeSiteUrl(settings.siteUrl);
+  const ogImageAbsolute = resolveAbsoluteUrl(baseUrl, settings.ogImageUrl);
+  const verification: Metadata["verification"] = {};
 
-const SITE_URL = "https://asaduzzamanrifat.vercel.app";
-const NAME = "Md. Asaduzzaman Rifat";
-const SHORT_NAME = "Asaduzzaman Rifat";
-const JOB_TITLE = "Junior Software Developer | PHP & Laravel Developer";
-const TITLE = `${NAME} | ${JOB_TITLE}`;
-const DESCRIPTION =
-  "Official portfolio of Md. Asaduzzaman Rifat (asad4405) - Junior Software Developer at Danpite Tech Company and PHP & Laravel Developer from Bangladesh. Exploring projects, experience, tech stack, and software development.";
+  if (settings.googleSiteVerification) {
+    verification.google = settings.googleSiteVerification;
+  }
+  if (settings.bingSiteVerification) {
+    verification.other = {
+      "msvalidate.01": settings.bingSiteVerification,
+    };
+  }
 
-const SOCIAL_PROFILES = [
-  "https://github.com/asad4405",
-  "https://github.com/asad4405/next-portfolio",
-  "https://www.linkedin.com/in/md-asaduzzaman-rifat",
-  "https://www.facebook.com/123mdasaduzzaman",
-  "https://www.instagram.com/asad.rifat.4405/",
-  "https://asaduzzamanrifat.vercel.app/",
-];
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: TITLE,
-    template: `%s | ${NAME}`,
-  },
-  description: DESCRIPTION,
-  applicationName: `${NAME} Portfolio`,
-  keywords: [
-    // Direct Names & Variations
-    "Md. Asaduzzaman Rifat",
-    "Md Asaduzzaman Rifat",
-    "Asaduzzaman Rifat",
-    "Asad Rifat",
-    "Md. Asaduzzaman",
-    "Md Asaduzzaman",
-    "Asaduzzaman",
-    "Rifat",
-    "asad4405",
-    "asad.rifat.4405",
-    "123mdasaduzzaman",
-
-    // Role & Company
-    "Junior Software Developer",
-    "Junior Software Developer Bangladesh",
-    "Danpite Tech Company",
-    "Danpite Tech",
-    "Danpite Tech Asaduzzaman Rifat",
-    "Software Developer Danpite Tech",
-
-    // Tech Stack
-    "PHP developer",
-    "Laravel developer",
-    "PHP Laravel developer",
-    "Laravel developer Bangladesh",
-    "PHP developer Bangladesh",
-    "Backend developer Bangladesh",
-    "Full-stack web developer",
-    "REST API developer",
-    "MySQL database developer",
-    "MERN stack developer",
-    "React developer",
-    "Next.js developer",
-    "TypeScript developer",
-    "Tailwind CSS developer",
-
-    // Portfolio Queries
-    "Md. Asaduzzaman Rifat portfolio",
-    "Asaduzzaman Rifat portfolio",
-    "Asaduzzaman Rifat website",
-    "Asaduzzaman Rifat GitHub",
-    "asad4405 GitHub",
-    "asaduzzamanrifat.vercel.app",
-    "web developer portfolio Bangladesh",
-  ],
-  authors: [{ name: NAME, url: SITE_URL }],
-  creator: NAME,
-  publisher: NAME,
-  category: "technology",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico" },
-    ],
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
-  },
-  openGraph: {
-    type: "website",
-    url: SITE_URL,
-    siteName: `${NAME} - Portfolio`,
-    title: TITLE,
-    description: DESCRIPTION,
-    locale: "en_US",
-    images: [
-      {
-        url: `${SITE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: `${NAME} - Portfolio`,
-        type: "image/png",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [`${SITE_URL}/og-image.png`],
-    creator: "@asad4405",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: settings.titleDefault,
+      template: settings.titleTemplate,
     },
-  },
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
-  ],
-};
-
-/* Structured data (JSON-LD): Person + ProfilePage + WebSite */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: NAME,
-      givenName: "Md. Asaduzzaman",
-      familyName: "Rifat",
-      additionalName: "Asad",
-      alternateName: [
-        SHORT_NAME,
-        "Md. Asaduzzaman",
-        "Md Asaduzzaman",
-        "Asad Rifat",
-        "asad4405",
-        "123mdasaduzzaman",
+    description: settings.description,
+    applicationName: settings.applicationName,
+    keywords: settings.keywords,
+    authors: [{ name: settings.authorName, url: baseUrl }],
+    creator: settings.creator,
+    publisher: settings.publisher,
+    category: settings.category,
+    alternates: {
+      canonical: "/",
+    },
+    icons: {
+      icon: [
+        { url: settings.faviconSvgUrl, type: "image/svg+xml" },
+        { url: settings.faviconIcoUrl },
       ],
-      url: SITE_URL,
-      email: "mailto:123mdasaduzzaman@gmail.com",
-      jobTitle: "Junior Software Developer",
-      worksFor: {
-        "@type": "Organization",
-        name: "Danpite Tech Company",
-      },
-      alumniOf: [
+      shortcut: settings.faviconSvgUrl,
+      apple: settings.appleIconUrl,
+    },
+    openGraph: {
+      type: "website",
+      url: baseUrl,
+      siteName: settings.siteName,
+      title: settings.titleDefault,
+      description: settings.description,
+      locale: settings.locale,
+      images: [
         {
-          "@type": "CollegeOrUniversity",
-          name: "National University",
-          address: { "@type": "PostalAddress", addressCountry: "BD" },
+          url: ogImageAbsolute,
+          width: 1200,
+          height: 630,
+          alt: settings.ogImageAlt || settings.siteName,
         },
       ],
-      description: DESCRIPTION,
-      nationality: { "@type": "Country", name: "Bangladesh" },
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Jamalpur",
-        addressCountry: "BD",
-      },
-      knowsAbout: [
-        "PHP",
-        "Laravel",
-        "MySQL",
-        "REST APIs",
-        "JavaScript",
-        "React",
-        "Next.js",
-        "TypeScript",
-        "Tailwind CSS",
-        "Git",
-        "GitHub",
-        "Full-Stack Web Development",
-      ],
-      sameAs: SOCIAL_PROFILES,
     },
-    {
-      "@type": "ProfilePage",
-      "@id": `${SITE_URL}/#profilepage`,
-      url: SITE_URL,
-      name: TITLE,
-      description: DESCRIPTION,
-      inLanguage: "en",
-      mainEntity: { "@id": `${SITE_URL}/#person` },
-      isPartOf: {
-        "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: `${NAME} Portfolio`,
-        alternateName: `${SHORT_NAME} Portfolio`,
-        publisher: { "@id": `${SITE_URL}/#person` },
+    twitter: {
+      card: "summary_large_image",
+      title: settings.titleDefault,
+      description: settings.description,
+      images: [ogImageAbsolute],
+      creator: settings.twitterHandle || undefined,
+    },
+    robots: {
+      index: settings.robotsIndex,
+      follow: settings.robotsFollow,
+      googleBot: {
+        index: settings.robotsIndex,
+        follow: settings.robotsFollow,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
     },
-  ],
-};
+    verification: Object.keys(verification).length > 0 ? verification : undefined,
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getCachedSiteSettings();
+
+  return {
+    width: "device-width",
+    initialScale: 1,
+    colorScheme: "light dark",
+    themeColor: [
+      {
+        media: "(prefers-color-scheme: light)",
+        color: settings.themeColorLight,
+      },
+      {
+        media: "(prefers-color-scheme: dark)",
+        color: settings.themeColorDark,
+      },
+    ],
+  };
+}
 
 // Runs before first paint so the saved / system theme is applied with no flash.
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d)}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getCachedSiteSettings();
+  const baseUrl = normalizeSiteUrl(settings.siteUrl);
+  const siteRootUrl = `${baseUrl}/`;
+
+  // Top-level WebSite node is required by Google Search to display your custom
+  // Site Name instead of falling back to "Vercel" on *.vercel.app subdomains.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        url: siteRootUrl,
+        name: settings.siteName,
+        alternateName: settings.siteAlternateNames,
+        description: settings.description,
+        inLanguage: settings.language,
+        publisher: { "@id": `${baseUrl}/#person` },
+      },
+      {
+        "@type": "Person",
+        "@id": `${baseUrl}/#person`,
+        name: settings.person.name,
+        givenName: settings.person.givenName || undefined,
+        familyName: settings.person.familyName || undefined,
+        additionalName: settings.person.additionalName || undefined,
+        alternateName: settings.person.alternateNames,
+        url: siteRootUrl,
+        email: settings.person.email
+          ? `mailto:${settings.person.email}`
+          : undefined,
+        jobTitle: settings.person.jobTitle || undefined,
+        worksFor: settings.person.company
+          ? {
+              "@type": "Organization",
+              name: settings.person.company,
+            }
+          : undefined,
+        alumniOf: settings.person.alumniName
+          ? [
+              {
+                "@type": "CollegeOrUniversity",
+                name: settings.person.alumniName,
+                address: {
+                  "@type": "PostalAddress",
+                  addressCountry: settings.person.countryCode || "BD",
+                },
+              },
+            ]
+          : undefined,
+        description: settings.description,
+        nationality: settings.person.nationality
+          ? { "@type": "Country", name: settings.person.nationality }
+          : undefined,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: settings.person.locality || undefined,
+          addressCountry: settings.person.countryCode || "BD",
+        },
+        knowsAbout: settings.person.knowsAbout,
+        sameAs: settings.person.sameAs,
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${baseUrl}/#profilepage`,
+        url: siteRootUrl,
+        name: settings.titleDefault,
+        description: settings.description,
+        inLanguage: settings.language,
+        mainEntity: { "@id": `${baseUrl}/#person` },
+        isPartOf: { "@id": `${baseUrl}/#website` },
+      },
+    ],
+  };
+
   return (
     <html
-      lang="en"
+      lang={settings.language || "en"}
       suppressHydrationWarning
       className={`${jakarta.variable} ${jetbrains.variable} h-full scroll-smooth antialiased`}
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Md. Asaduzzaman Rifat - Portfolio" />
-        <meta property="og:title" content="Md. Asaduzzaman Rifat | Junior Software Developer" />
-        <meta
-          property="og:description"
-          content="Official portfolio of Md. Asaduzzaman Rifat - Junior Software Developer at Danpite Tech Company and PHP & Laravel Developer from Bangladesh."
-        />
-        <meta property="og:image" content="https://asaduzzamanrifat.vercel.app/og-image.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:url" content="https://asaduzzamanrifat.vercel.app/" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Md. Asaduzzaman Rifat | Junior Software Developer" />
-        <meta
-          name="twitter:description"
-          content="Official portfolio of Md. Asaduzzaman Rifat - Junior Software Developer at Danpite Tech Company and PHP & Laravel Developer from Bangladesh."
-        />
-        <meta name="twitter:image" content="https://asaduzzamanrifat.vercel.app/og-image.png" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"

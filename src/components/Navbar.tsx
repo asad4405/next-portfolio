@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
+import { BrandLogo, type BrandLogoProps } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { navLinks } from "@/data/portfolio";
 
-export function Navbar() {
+export function Navbar({ logo }: { logo?: BrandLogoProps }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -16,23 +16,11 @@ export function Navbar() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6"
       >
         <a href="#top" className="flex items-center gap-2 transition-opacity hover:opacity-90">
-          {/* Light theme logo */}
-          <Image
-            src="/logo-light.svg"
-            alt="ASAD"
-            width={120}
-            height={32}
-            className="h-8 w-auto dark:hidden"
-            priority
-          />
-          {/* Dark theme logo */}
-          <Image
-            src="/logo-dark.svg"
-            alt="ASAD"
-            width={120}
-            height={32}
-            className="hidden h-8 w-auto dark:block"
-            priority
+          <BrandLogo
+            lightSrc={logo?.lightSrc}
+            darkSrc={logo?.darkSrc}
+            alt={logo?.alt ?? "ASAD"}
+            className="h-8"
           />
         </a>
 

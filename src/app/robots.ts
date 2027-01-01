@@ -1,12 +1,16 @@
 import type { MetadataRoute } from "next";
+import { normalizeSiteUrl } from "@/lib/site-settings-defaults";
+import { getCachedSiteSettings } from "@/services/settings.service";
 
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://asaduzzamanrifat.vercel.app";
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const settings = await getCachedSiteSettings();
+  const baseUrl = normalizeSiteUrl(settings.siteUrl);
 
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/dashboard", "/login", "/api/"],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
     host: baseUrl,

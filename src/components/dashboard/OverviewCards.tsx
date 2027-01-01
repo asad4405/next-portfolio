@@ -7,6 +7,7 @@ import {
   Award,
   Briefcase,
   Database,
+  Globe,
   GraduationCap,
   Layers,
   Mail,
@@ -154,6 +155,23 @@ export function OverviewCards() {
             </Card>
           </Link>
         ))}
+
+        <Link href="/dashboard/seo" className="group">
+          <Card className="h-full rounded-2xl border p-5 ring-0 transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <div className="grid size-11 place-items-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <Globe className="size-5" />
+              </div>
+              <ArrowRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-1 group-hover:text-sky-500" />
+            </div>
+            <div className="mt-4">
+              <p className="text-xl font-bold tracking-tight">SEO &amp; Branding</p>
+              <p className="text-muted-foreground mt-1 text-sm">
+                Site name, meta tags, favicon, logos, OG image &amp; schema
+              </p>
+            </div>
+          </Card>
+        </Link>
 
         <Link href="/dashboard/profile" className="group">
           <Card className="h-full rounded-2xl border p-5 ring-0 transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md">

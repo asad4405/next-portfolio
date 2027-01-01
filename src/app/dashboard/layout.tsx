@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth-guard";
+import { getCachedSiteSettings } from "@/services/settings.service";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 
 async function AuthenticatedDashboard({
@@ -19,11 +20,18 @@ async function AuthenticatedDashboard({
     redirect("/login?error=forbidden");
   }
 
+  const settings = await getCachedSiteSettings();
+
   return (
     <DashboardShell
       user={{
         name: session.user.name,
         email: session.user.email,
+      }}
+      logo={{
+        lightSrc: settings.logoLightUrl,
+        darkSrc: settings.logoDarkUrl,
+        alt: settings.logoAlt || settings.siteName,
       }}
     >
       {children}

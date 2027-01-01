@@ -7,3 +7,8 @@ export {
   ContactMessage,
   type ContactMessageDocument,
 } from "./ContactMessage";
+export {
+  SiteSettings,
+  type SiteSettingsDocument,
+} from "./SiteSettings";
+export { Asset, type AssetDocument } from "./Asset";
