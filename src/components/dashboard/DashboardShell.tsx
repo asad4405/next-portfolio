@@ -17,6 +17,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  ShieldCheck,
   UserCircle,
   X,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const NAV_ITEMS = [
   { label: "Blogs", href: "/dashboard/blogs", icon: BookOpen },
   { label: "Birthdays", href: "/dashboard/birthdays", icon: Cake },
   { label: "Messages", href: "/dashboard/messages", icon: Mail },
+  { label: "Account", href: "/dashboard/account", icon: ShieldCheck },
 ];
 
 export function DashboardShell({
