@@ -1,0 +1,9 @@
+export { Profile, type ProfileDocument } from "./Profile";
+export { Stack, type StackDocument } from "./Stack";
+export { Experience, type ExperienceDocument } from "./Experience";
+export { Education, type EducationDocument } from "./Education";
+export { Training, type TrainingDocument } from "./Training";
+export {
+  ContactMessage,
+  type ContactMessageDocument,
+} from "./ContactMessage";
