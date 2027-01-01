@@ -1,4 +1,5 @@
 import { handleApiError, HttpError, ok } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth-guard";
 import { parseJsonBody } from "@/lib/validation";
 import { profileUpdateSchema } from "@/schemas/profile.schema";
 import { getProfile, upsertProfile } from "@/services/profile.service";
@@ -20,6 +21,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
+    await requireAdmin(request);
     const data = await parseJsonBody(request, profileUpdateSchema);
     const updated = await upsertProfile(data);
     return ok(updated, 200, "Profile saved successfully");
@@ -30,6 +32,7 @@ export async function PUT(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    await requireAdmin(request);
     const data = await parseJsonBody(request, profileUpdateSchema);
     const updated = await upsertProfile(data);
     return ok(updated, 200, "Profile updated successfully");

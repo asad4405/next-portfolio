@@ -1,4 +1,5 @@
 import { handleApiError, ok } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth-guard";
 import { parseJsonBody } from "@/lib/validation";
 import { createContactSchema } from "@/schemas/contact.schema";
 import {
@@ -8,6 +9,7 @@ import {
 
 export async function GET(request: Request) {
   try {
+    await requireAdmin(request);
     const { searchParams } = new URL(request.url);
     const unreadOnly = searchParams.get("unread") === "true";
     const messages = await listContactMessages(unreadOnly);

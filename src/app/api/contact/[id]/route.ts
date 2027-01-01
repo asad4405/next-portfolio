@@ -1,4 +1,5 @@
 import { handleApiError, ok } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth-guard";
 import { parseJsonBody } from "@/lib/validation";
 import { updateContactSchema } from "@/schemas/contact.schema";
 import {
@@ -11,8 +12,9 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: Request, { params }: RouteParams) {
+export async function GET(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const message = await getContactMessageById(id);
     return ok(message);
@@ -23,6 +25,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 
 export async function PATCH(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const data = await parseJsonBody(request, updateContactSchema);
     const updated = await updateContactMessage(id, data);
@@ -32,8 +35,9 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+export async function DELETE(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const deleted = await deleteContactMessage(id);
     return ok(deleted, 200, "Message deleted");

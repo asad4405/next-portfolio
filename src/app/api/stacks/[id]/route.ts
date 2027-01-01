@@ -1,4 +1,5 @@
 import { handleApiError, ok } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth-guard";
 import { parseJsonBody } from "@/lib/validation";
 import { updateStackSchema } from "@/schemas/stack.schema";
 import {
@@ -23,6 +24,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 
 export async function PATCH(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const data = await parseJsonBody(request, updateStackSchema);
     const updated = await updateStack(id, data);
@@ -32,8 +34,9 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+export async function DELETE(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const deleted = await deleteStack(id);
     return ok(deleted, 200, "Stack category deleted");

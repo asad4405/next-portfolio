@@ -1,4 +1,5 @@
 import { handleApiError, ok } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth-guard";
 import { parseJsonBody } from "@/lib/validation";
 import { updateTrainingSchema } from "@/schemas/training.schema";
 import {
@@ -23,6 +24,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 
 export async function PATCH(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const data = await parseJsonBody(request, updateTrainingSchema);
     const updated = await updateTraining(id, data);
@@ -32,8 +34,9 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+export async function DELETE(request: Request, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const deleted = await deleteTraining(id);
     return ok(deleted, 200, "Training record deleted");
