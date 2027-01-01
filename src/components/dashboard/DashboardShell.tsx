@@ -7,6 +7,7 @@ import {
   Award,
   BookOpen,
   Briefcase,
+  Cake,
   ExternalLink,
   Globe,
   GraduationCap,
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { label: "Education", href: "/dashboard/education", icon: GraduationCap },
   { label: "Trainings", href: "/dashboard/trainings", icon: Award },
   { label: "Blogs", href: "/dashboard/blogs", icon: BookOpen },
+  { label: "Birthdays", href: "/dashboard/birthdays", icon: Cake },
   { label: "Messages", href: "/dashboard/messages", icon: Mail },
 ];
 

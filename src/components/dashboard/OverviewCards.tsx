@@ -7,6 +7,7 @@ import {
   Award,
   BookOpen,
   Briefcase,
+  Cake,
   Database,
   Globe,
   GraduationCap,
@@ -23,6 +24,7 @@ interface Stats {
   education: number;
   trainings: number;
   blogs: number;
+  birthdays: number;
   unreadMessages: number;
   dbStatus: string;
   dbName: string;
@@ -35,26 +37,37 @@ export function OverviewCards() {
   useEffect(() => {
     async function load() {
       try {
-        const [healthRes, stacksRes, expRes, eduRes, trainRes, blogRes, msgRes] =
-          await Promise.all([
-            fetch("/api/health", { cache: "no-store" }),
-            fetch("/api/stacks", { cache: "no-store" }),
-            fetch("/api/experiences", { cache: "no-store" }),
-            fetch("/api/education", { cache: "no-store" }),
-            fetch("/api/trainings", { cache: "no-store" }),
-            fetch("/api/blogs?all=true", { cache: "no-store" }),
-            fetch("/api/contact?unread=true", { cache: "no-store" }),
-          ]);
-
-        const [health, stacks, exp, edu, train, blogs, msg] = await Promise.all([
-          healthRes.json(),
-          stacksRes.json(),
-          expRes.json(),
-          eduRes.json(),
-          trainRes.json(),
-          blogRes.json(),
-          msgRes.json(),
+        const [
+          healthRes,
+          stacksRes,
+          expRes,
+          eduRes,
+          trainRes,
+          blogRes,
+          bdayRes,
+          msgRes,
+        ] = await Promise.all([
+          fetch("/api/health", { cache: "no-store" }),
+          fetch("/api/stacks", { cache: "no-store" }),
+          fetch("/api/experiences", { cache: "no-store" }),
+          fetch("/api/education", { cache: "no-store" }),
+          fetch("/api/trainings", { cache: "no-store" }),
+          fetch("/api/blogs?all=true", { cache: "no-store" }),
+          fetch("/api/birthdays", { cache: "no-store" }),
+          fetch("/api/contact?unread=true", { cache: "no-store" }),
         ]);
+
+        const [health, stacks, exp, edu, train, blogs, bdays, msg] =
+          await Promise.all([
+            healthRes.json(),
+            stacksRes.json(),
+            expRes.json(),
+            eduRes.json(),
+            trainRes.json(),
+            blogRes.json(),
+            bdayRes.json(),
+            msgRes.json(),
+          ]);
 
         setStats({
           stacks: Array.isArray(stacks.data) ? stacks.data.length : 0,
@@ -62,6 +75,7 @@ export function OverviewCards() {
           education: Array.isArray(edu.data) ? edu.data.length : 0,
           trainings: Array.isArray(train.data) ? train.data.length : 0,
           blogs: Array.isArray(blogs.data) ? blogs.data.length : 0,
+          birthdays: Array.isArray(bdays.data) ? bdays.data.length : 0,
           unreadMessages: Array.isArray(msg.data) ? msg.data.length : 0,
           dbStatus: health.data?.database?.status ?? "unknown",
           dbName: health.data?.database?.name ?? "next-portfolio",
@@ -110,6 +124,13 @@ export function OverviewCards() {
       href: "/dashboard/blogs",
       icon: BookOpen,
       tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    },
+    {
+      label: "Birthdays (Private)",
+      value: stats?.birthdays ?? "—",
+      href: "/dashboard/birthdays",
+      icon: Cake,
+      tint: "bg-pink-500/10 text-pink-600 dark:text-pink-400",
     },
     {
       label: "Unread Messages",

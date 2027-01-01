@@ -13,3 +13,4 @@ export {
 } from "./SiteSettings";
 export { Asset, type AssetDocument } from "./Asset";
 export { Blog, type BlogDocument } from "./Blog";
+export { Birthday, type BirthdayDocument } from "./Birthday";
