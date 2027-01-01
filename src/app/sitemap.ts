@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 import { normalizeSiteUrl } from "@/lib/site-settings-defaults";
 import { getCachedPublishedBlogs } from "@/services/blog.service";
+import { getCachedPublishedProjects } from "@/services/project.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [settings, posts] = await Promise.all([
+  const [settings, projects, posts] = await Promise.all([
     getCachedSiteSettings(),
+    getCachedPublishedProjects(),
     getCachedPublishedBlogs(),
   ]);
   const baseUrl = normalizeSiteUrl(settings.siteUrl);
@@ -17,6 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified,
       changeFrequency: "weekly",
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/blog`,
@@ -35,6 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/#projects`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/#experience`,
@@ -56,6 +70,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const projectEntries: MetadataRoute.Sitemap = projects
+    .filter((project) => !project.seo.noIndex)
+    .map((project) => ({
+      url: `${baseUrl}/projects/${project.slug}`,
+      lastModified: project.updatedAt
+        ? new Date(project.updatedAt)
+        : lastModified,
+      changeFrequency: "monthly",
+      priority: project.featured ? 0.9 : 0.8,
+    }));
+
   const blogEntries: MetadataRoute.Sitemap = posts
     .filter((post) => !post.seo.noIndex)
     .map((post) => ({
@@ -69,5 +94,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: post.featured ? 0.85 : 0.75,
     }));
 
-  return [...staticEntries, ...blogEntries];
+  return [...staticEntries, ...projectEntries, ...blogEntries];
 }

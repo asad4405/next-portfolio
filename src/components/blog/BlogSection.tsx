@@ -20,7 +20,7 @@ export function BlogSection({ posts }: { posts: BlogDTO[] }) {
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
             id="blog-heading"
-            eyebrow="05 / Blog"
+            eyebrow="06 / Blog"
             title="Latest Posts, Stories & Notes"
           />
           <Link

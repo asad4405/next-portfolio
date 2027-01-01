@@ -24,7 +24,7 @@ export function Experience({ items }: { items: ExperienceDTO[] }) {
       <div className="mx-auto w-full max-w-6xl px-6">
         <SectionHeading
           id="experience-heading"
-          eyebrow="03 / Experience"
+          eyebrow="04 / Experience"
           title="Work Experience & Industry Journey"
         />
 

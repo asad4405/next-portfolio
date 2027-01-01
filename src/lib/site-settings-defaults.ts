@@ -32,6 +32,7 @@ export interface SiteSettingsData {
   robotsIndex: boolean;
   robotsFollow: boolean;
   homeBlogLimit: number;
+  homeProjectLimit: number;
 
   // Verification & theme colors
   googleSiteVerification: string;
@@ -116,6 +117,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   robotsIndex: true,
   robotsFollow: true,
   homeBlogLimit: 3,
+  homeProjectLimit: 3,
 
   googleSiteVerification: "",
   bingSiteVerification: "",

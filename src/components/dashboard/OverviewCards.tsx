@@ -9,6 +9,7 @@ import {
   Briefcase,
   Cake,
   Database,
+  FolderKanban,
   Globe,
   GraduationCap,
   Layers,
@@ -20,6 +21,7 @@ import { Card } from "@/components/ui/card";
 
 interface Stats {
   stacks: number;
+  projects: number;
   experiences: number;
   education: number;
   trainings: number;
@@ -40,6 +42,7 @@ export function OverviewCards() {
         const [
           healthRes,
           stacksRes,
+          projRes,
           expRes,
           eduRes,
           trainRes,
@@ -49,6 +52,7 @@ export function OverviewCards() {
         ] = await Promise.all([
           fetch("/api/health", { cache: "no-store" }),
           fetch("/api/stacks", { cache: "no-store" }),
+          fetch("/api/projects?all=true", { cache: "no-store" }),
           fetch("/api/experiences", { cache: "no-store" }),
           fetch("/api/education", { cache: "no-store" }),
           fetch("/api/trainings", { cache: "no-store" }),
@@ -57,10 +61,11 @@ export function OverviewCards() {
           fetch("/api/contact?unread=true", { cache: "no-store" }),
         ]);
 
-        const [health, stacks, exp, edu, train, blogs, bdays, msg] =
+        const [health, stacks, projects, exp, edu, train, blogs, bdays, msg] =
           await Promise.all([
             healthRes.json(),
             stacksRes.json(),
+            projRes.json(),
             expRes.json(),
             eduRes.json(),
             trainRes.json(),
@@ -71,6 +76,7 @@ export function OverviewCards() {
 
         setStats({
           stacks: Array.isArray(stacks.data) ? stacks.data.length : 0,
+          projects: Array.isArray(projects.data) ? projects.data.length : 0,
           experiences: Array.isArray(exp.data) ? exp.data.length : 0,
           education: Array.isArray(edu.data) ? edu.data.length : 0,
           trainings: Array.isArray(train.data) ? train.data.length : 0,
@@ -96,6 +102,13 @@ export function OverviewCards() {
       href: "/dashboard/stacks",
       icon: Layers,
       tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+    },
+    {
+      label: "Projects",
+      value: stats?.projects ?? "—",
+      href: "/dashboard/projects",
+      icon: FolderKanban,
+      tint: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400",
     },
     {
       label: "Experiences",

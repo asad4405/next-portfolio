@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Stack from "@/components/Stack";
+import ProjectSection from "@/components/projects/ProjectSection";
 import Experience from "@/components/Experience";
 import Education from "@/components/Education";
 import BlogSection from "@/components/blog/BlogSection";
@@ -9,6 +10,7 @@ import Connect from "@/components/Connect";
 import Footer from "@/components/Footer";
 import { getCachedHomeBlogs } from "@/services/blog.service";
 import { getCachedHomepageData } from "@/services/homepage.service";
+import { getCachedHomeProjects } from "@/services/project.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export default async function Home() {
@@ -16,7 +18,10 @@ export default async function Home() {
     getCachedSiteSettings(),
     getCachedHomepageData(),
   ]);
-  const homeBlogs = await getCachedHomeBlogs(settings.homeBlogLimit);
+  const [homeProjects, homeBlogs] = await Promise.all([
+    getCachedHomeProjects(settings.homeProjectLimit),
+    getCachedHomeBlogs(settings.homeBlogLimit),
+  ]);
 
   const logo = {
     lightSrc: settings.logoLightUrl,
@@ -31,6 +36,7 @@ export default async function Home() {
         <Hero profile={homepage.profile} />
         <About profile={homepage.profile} />
         <Stack items={homepage.stacks} />
+        <ProjectSection projects={homeProjects} />
         <Experience items={homepage.experiences} />
         <Education
           education={homepage.education}

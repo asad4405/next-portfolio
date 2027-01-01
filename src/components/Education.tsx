@@ -29,7 +29,7 @@ export function Education({
     >
       <SectionHeading
         id="education-heading"
-        eyebrow="04 / Education & Training"
+        eyebrow="05 / Education & Training"
         title="Academic Background & Professional Certifications"
       />
 

@@ -101,6 +101,11 @@ function mergeWithDefaults(
       Number.isFinite(raw.homeBlogLimit)
         ? Math.max(0, Math.min(12, Math.floor(raw.homeBlogLimit)))
         : DEFAULT_SITE_SETTINGS.homeBlogLimit,
+    homeProjectLimit:
+      typeof raw.homeProjectLimit === "number" &&
+      Number.isFinite(raw.homeProjectLimit)
+        ? Math.max(0, Math.min(12, Math.floor(raw.homeProjectLimit)))
+        : DEFAULT_SITE_SETTINGS.homeProjectLimit,
 
     googleSiteVerification:
       typeof raw.googleSiteVerification === "string"

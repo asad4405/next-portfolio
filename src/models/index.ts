@@ -14,3 +14,4 @@ export {
 export { Asset, type AssetDocument } from "./Asset";
 export { Blog, type BlogDocument } from "./Blog";
 export { Birthday, type BirthdayDocument } from "./Birthday";
+export { Project, type ProjectDocument } from "./Project";

@@ -103,6 +103,12 @@ const SiteSettingsSchema = new Schema(
       min: 0,
       max: 12,
     },
+    homeProjectLimit: {
+      type: Number,
+      default: DEFAULT_SITE_SETTINGS.homeProjectLimit,
+      min: 0,
+      max: 12,
+    },
 
     googleSiteVerification: { type: String, default: "", trim: true },
     bingSiteVerification: { type: String, default: "", trim: true },

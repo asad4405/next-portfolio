@@ -378,6 +378,26 @@ export function SeoSettingsManager() {
               />
             </Field>
             <Field
+              label="Homepage Project Count"
+              hint="How many projects appear on the homepage (0 hides the section)."
+            >
+              <TextInput
+                type="number"
+                min={0}
+                max={12}
+                value={settings.homeProjectLimit}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    homeProjectLimit: Math.max(
+                      0,
+                      Math.min(12, Number(e.target.value) || 0)
+                    ),
+                  }))
+                }
+              />
+            </Field>
+            <Field
               label="Homepage Blog Count"
               hint="How many posts appear on the homepage (0 hides the section)."
             >
