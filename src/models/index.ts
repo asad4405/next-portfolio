@@ -12,3 +12,4 @@ export {
   type SiteSettingsDocument,
 } from "./SiteSettings";
 export { Asset, type AssetDocument } from "./Asset";
+export { Blog, type BlogDocument } from "./Blog";

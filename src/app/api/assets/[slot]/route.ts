@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { handleApiError, HttpError, ok } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth-guard";
+import {
+  getImgBBApiKey,
+  isImgBBSupportedType,
+  uploadToImgBB,
+} from "@/lib/imgbb";
 import { connectDB } from "@/lib/mongodb";
 import {
   ASSET_SLOTS,
@@ -11,7 +16,7 @@ import {
 import { Asset, SiteSettings } from "@/models";
 import { invalidateSiteSettingsCache } from "@/services/settings.service";
 
-const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_FALLBACK_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB for SVG/ICO fallback
 
 const ALLOWED_TYPES = new Set([
   "image/png",
@@ -21,6 +26,7 @@ const ALLOWED_TYPES = new Set([
   "image/x-icon",
   "image/vnd.microsoft.icon",
   "image/gif",
+  "image/bmp",
 ]);
 
 function isValidSlot(slot: string): slot is AssetSlot {
@@ -75,11 +81,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       throw new HttpError(400, "Please select an image file to upload");
     }
 
-    if (file.size === 0 || file.size > MAX_FILE_SIZE_BYTES) {
-      throw new HttpError(400, "File must be between 1 byte and 2 MB");
-    }
-
-    // Some browsers leave .ico MIME type empty; fall back using file extension.
+    // Some browsers leave .ico/.svg MIME type empty; fall back using file extension.
     let contentType = file.type;
     if (!contentType && file.name.toLowerCase().endsWith(".ico")) {
       contentType = "image/x-icon";
@@ -91,13 +93,49 @@ export async function POST(request: Request, { params }: RouteParams) {
     if (!ALLOWED_TYPES.has(contentType)) {
       throw new HttpError(
         400,
-        "Unsupported file type. Upload PNG, JPG, WEBP, SVG, GIF, or ICO."
+        "Unsupported file type. Upload PNG, JPG, WEBP, GIF, BMP, SVG, or ICO."
+      );
+    }
+
+    const settingsField = SLOT_TO_SETTINGS_FIELD[slot];
+    await connectDB();
+
+    // Use ImgBB for raster images (PNG/JPG/WEBP/GIF/BMP) when API key is configured.
+    if (getImgBBApiKey() && isImgBBSupportedType(contentType)) {
+      const uploaded = await uploadToImgBB(file);
+
+      await SiteSettings.findOneAndUpdate(
+        { key: "main" },
+        { $set: { key: "main", [settingsField]: uploaded.url } },
+        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      );
+      await Asset.findOneAndDelete({ slot });
+      invalidateSiteSettingsCache();
+
+      return ok(
+        {
+          slot,
+          url: uploaded.url,
+          field: settingsField,
+          storage: "imgbb",
+          contentType: uploaded.mime || contentType,
+          size: uploaded.size,
+        },
+        201,
+        "Uploaded to ImgBB and saved"
+      );
+    }
+
+    // Fallback to MongoDB Asset collection for SVG/ICO (not supported by ImgBB)
+    // or when NEXT_PUBLIC_IMGBB_API_KEY is not set.
+    if (file.size === 0 || file.size > MAX_FALLBACK_SIZE_BYTES) {
+      throw new HttpError(
+        400,
+        "SVG/ICO files must be between 1 byte and 2 MB."
       );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-
-    await connectDB();
     await Asset.findOneAndUpdate(
       { slot },
       {
@@ -114,7 +152,6 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     const version = Date.now();
     const publicUrl = `/api/assets/${slot}?v=${version}`;
-    const settingsField = SLOT_TO_SETTINGS_FIELD[slot];
 
     await SiteSettings.findOneAndUpdate(
       { key: "main" },
@@ -129,11 +166,14 @@ export async function POST(request: Request, { params }: RouteParams) {
         slot,
         url: publicUrl,
         field: settingsField,
+        storage: "mongodb",
         contentType,
         size: buffer.length,
       },
       201,
-      "Asset uploaded successfully"
+      isImgBBSupportedType(contentType)
+        ? "Uploaded to MongoDB (ImgBB key not configured)"
+        : "Uploaded to MongoDB (ImgBB does not support SVG/ICO)"
     );
   } catch (error) {
     return handleApiError(error);

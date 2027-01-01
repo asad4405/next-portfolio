@@ -8,6 +8,7 @@ import {
   Education,
   Training,
   SiteSettings,
+  Blog,
 } from "../models";
 import { DEFAULT_SITE_SETTINGS } from "../lib/site-settings-defaults";
 
@@ -355,6 +356,155 @@ const seedTrainings = [
   },
 ];
 
+const seedBlogs = [
+  {
+    title: "Building a Full-Stack Portfolio Backend with Next.js 16 & MongoDB",
+    slug: "building-portfolio-backend-nextjs-16-mongodb",
+    excerpt:
+      "How I turned my static Next.js portfolio into a dynamic MongoDB Atlas powered platform with Better Auth, an admin dashboard, and full SEO controls.",
+    content: `## Why Add a Backend to a Portfolio?
+
+Keeping portfolio content inside static files works great at first, but updating experience, skills, SEO metadata, or publishing articles gets tedious fast.
+
+## Architecture Overview
+
+I organized the backend into clean, Laravel-inspired layers:
+
+- **Models (\`src/models/\`)**: Mongoose schemas for Profile, Stack, Experience, Education, Training, Blog, and SiteSettings.
+- **Validation (\`src/schemas/\`)**: Zod schemas validating every \`POST\`, \`PUT\`, and \`PATCH\` payload.
+- **Services (\`src/services/\`)**: Reusable DB queries shared between Route Handlers and Server Components.
+- **Route Handlers (\`src/app/api/\`)**: Clean REST endpoints with consistent JSON responses.
+
+## Caching MongoDB Connection
+
+In serverless environments like Vercel, caching the Mongoose connection on \`globalThis\` prevents connection leaks across invocations:
+
+\`\`\`ts
+const cached = globalThis.mongooseCache ?? { conn: null, promise: null };
+globalThis.mongooseCache = cached;
+\`\`\`
+
+## Admin Security with Better Auth
+
+All mutating API routes and the \`/dashboard\` area are protected using **Better Auth** with the MongoDB adapter and role-based checks (\`requireAdmin()\`).
+
+> Tip: Always keep cookie-only checks in \`src/proxy.ts\` and run real session verification inside your server layouts and route handlers.
+
+## Final Thoughts
+
+Now I can update everything — from hero copy and SEO site name to full blog articles — straight from the dashboard without pushing code.`,
+    coverImage: "/og-image.png",
+    category: "Next.js",
+    tags: ["nextjs", "mongodb", "better-auth", "typescript"],
+    author: "Md. Asaduzzaman Rifat",
+    readTime: "4 min read",
+    published: true,
+    featured: true,
+    showOnHome: true,
+    publishedAt: new Date(),
+    seo: {
+      metaTitle: "Next.js 16 & MongoDB Portfolio Backend Guide",
+      metaDescription:
+        "Learn how to build a clean MongoDB Atlas backend for a Next.js 16 portfolio using Mongoose, Zod, and Better Auth.",
+      metaKeywords: ["Next.js 16 backend", "MongoDB Atlas", "Better Auth"],
+      ogImage: "/og-image.png",
+      canonicalUrl: "",
+      noIndex: false,
+    },
+  },
+  {
+    title: "REST API Best Practices in PHP & Laravel for Real-World Apps",
+    slug: "rest-api-best-practices-php-laravel",
+    excerpt:
+      "Practical patterns I use daily with Laravel: Form Requests, API Resources, consistent JSON envelopes, and query optimization with Eloquent.",
+    content: `## Keep Controllers Thin
+
+Controllers should coordinate HTTP input and responses, while business logic belongs in dedicated service classes.
+
+## Validate Everything Early
+
+Always use **Form Request** classes in Laravel to validate and authorize incoming payloads before touching the database.
+
+## Prevent N+1 Queries
+
+Eager-load relationships with \`with()\` whenever returning nested resources:
+
+\`\`\`php
+$posts = Post::with(['author', 'category'])
+    ->latest()
+    ->paginate(12);
+\`\`\`
+
+## Consistent Response Format
+
+Returning a predictable structure like \`{ success, data, message }\` makes frontend integration dramatically easier across web and mobile apps.`,
+    coverImage: "",
+    category: "Laravel",
+    tags: ["php", "laravel", "rest-api", "mysql"],
+    author: "Md. Asaduzzaman Rifat",
+    readTime: "3 min read",
+    published: true,
+    featured: false,
+    showOnHome: true,
+    publishedAt: new Date(Date.now() - 86400000 * 2),
+    seo: {
+      metaTitle: "REST API Best Practices in PHP & Laravel",
+      metaDescription:
+        "Practical PHP & Laravel REST API tips: Form Requests, eager loading, thin controllers, and consistent JSON responses.",
+      metaKeywords: ["Laravel REST API", "PHP best practices", "Eloquent N+1"],
+      ogImage: "",
+      canonicalUrl: "",
+      noIndex: false,
+    },
+  },
+  {
+    title: "Fixing Google Search Site Name on Vercel (*.vercel.app) Sites",
+    slug: "fix-google-search-site-name-vercel",
+    excerpt:
+      "Why Google sometimes displays \"Vercel\" above your portfolio URL and how adding a top-level WebSite JSON-LD schema fixes it.",
+    content: `## The Problem
+
+When hosting on a \`*.vercel.app\` domain, Google may display **Vercel** as the site name in search results instead of your own brand or name.
+
+## The Fix
+
+Add a **top-level \`WebSite\` structured data block** in your homepage \`<head>\`:
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Md. Asaduzzaman Rifat",
+  "url": "https://asaduzzamanrifat.vercel.app/"
+}
+\`\`\`
+
+## Also Check These Signals
+
+1. \`og:site_name\` meta tag matches your \`WebSite.name\`.
+2. Remove duplicate hardcoded meta tags in \`layout.tsx\`.
+3. Request re-indexing in **Google Search Console** after deploying.`,
+    coverImage: "",
+    category: "SEO",
+    tags: ["seo", "nextjs", "vercel", "json-ld"],
+    author: "Md. Asaduzzaman Rifat",
+    readTime: "2 min read",
+    published: true,
+    featured: false,
+    showOnHome: true,
+    publishedAt: new Date(Date.now() - 86400000 * 5),
+    seo: {
+      metaTitle: "Fix Google Search Showing Vercel as Site Name",
+      metaDescription:
+        "How to replace Vercel with your real site name in Google Search results using WebSite JSON-LD schema in Next.js.",
+      metaKeywords: ["Google Site Name Vercel", "WebSite JSON-LD", "Next.js SEO"],
+      ogImage: "",
+      canonicalUrl: "",
+      noIndex: false,
+    },
+  },
+];
+
 async function seed() {
   loadEnvFiles();
 
@@ -402,6 +552,15 @@ async function seed() {
     { upsert: true, new: true, runValidators: true }
   );
   console.log("Seeded SEO & branding site settings.");
+
+  for (const blog of seedBlogs) {
+    await Blog.findOneAndUpdate(
+      { slug: blog.slug },
+      { $setOnInsert: blog },
+      { upsert: true, new: true, runValidators: true }
+    );
+  }
+  console.log(`Seeded ${seedBlogs.length} blog posts (skipped existing slugs).`);
 
   console.log("Done!");
 }

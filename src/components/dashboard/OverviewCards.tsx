@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  BookOpen,
   Briefcase,
   Database,
   Globe,
@@ -21,6 +22,7 @@ interface Stats {
   experiences: number;
   education: number;
   trainings: number;
+  blogs: number;
   unreadMessages: number;
   dbStatus: string;
   dbName: string;
@@ -33,22 +35,24 @@ export function OverviewCards() {
   useEffect(() => {
     async function load() {
       try {
-        const [healthRes, stacksRes, expRes, eduRes, trainRes, msgRes] =
+        const [healthRes, stacksRes, expRes, eduRes, trainRes, blogRes, msgRes] =
           await Promise.all([
             fetch("/api/health", { cache: "no-store" }),
             fetch("/api/stacks", { cache: "no-store" }),
             fetch("/api/experiences", { cache: "no-store" }),
             fetch("/api/education", { cache: "no-store" }),
             fetch("/api/trainings", { cache: "no-store" }),
+            fetch("/api/blogs?all=true", { cache: "no-store" }),
             fetch("/api/contact?unread=true", { cache: "no-store" }),
           ]);
 
-        const [health, stacks, exp, edu, train, msg] = await Promise.all([
+        const [health, stacks, exp, edu, train, blogs, msg] = await Promise.all([
           healthRes.json(),
           stacksRes.json(),
           expRes.json(),
           eduRes.json(),
           trainRes.json(),
+          blogRes.json(),
           msgRes.json(),
         ]);
 
@@ -57,6 +61,7 @@ export function OverviewCards() {
           experiences: Array.isArray(exp.data) ? exp.data.length : 0,
           education: Array.isArray(edu.data) ? edu.data.length : 0,
           trainings: Array.isArray(train.data) ? train.data.length : 0,
+          blogs: Array.isArray(blogs.data) ? blogs.data.length : 0,
           unreadMessages: Array.isArray(msg.data) ? msg.data.length : 0,
           dbStatus: health.data?.database?.status ?? "unknown",
           dbName: health.data?.database?.name ?? "next-portfolio",
@@ -98,6 +103,13 @@ export function OverviewCards() {
       href: "/dashboard/trainings",
       icon: Award,
       tint: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    },
+    {
+      label: "Blog Posts",
+      value: stats?.blogs ?? "—",
+      href: "/dashboard/blogs",
+      icon: BookOpen,
+      tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
     },
     {
       label: "Unread Messages",

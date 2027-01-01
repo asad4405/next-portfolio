@@ -96,6 +96,11 @@ function mergeWithDefaults(
       typeof raw.robotsFollow === "boolean"
         ? raw.robotsFollow
         : DEFAULT_SITE_SETTINGS.robotsFollow,
+    homeBlogLimit:
+      typeof raw.homeBlogLimit === "number" &&
+      Number.isFinite(raw.homeBlogLimit)
+        ? Math.max(0, Math.min(12, Math.floor(raw.homeBlogLimit)))
+        : DEFAULT_SITE_SETTINGS.homeBlogLimit,
 
     googleSiteVerification:
       typeof raw.googleSiteVerification === "string"

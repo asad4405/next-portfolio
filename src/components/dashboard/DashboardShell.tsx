@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Award,
+  BookOpen,
   Briefcase,
   ExternalLink,
   Globe,
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { label: "Experiences", href: "/dashboard/experiences", icon: Briefcase },
   { label: "Education", href: "/dashboard/education", icon: GraduationCap },
   { label: "Trainings", href: "/dashboard/trainings", icon: Award },
+  { label: "Blogs", href: "/dashboard/blogs", icon: BookOpen },
   { label: "Messages", href: "/dashboard/messages", icon: Mail },
 ];
 

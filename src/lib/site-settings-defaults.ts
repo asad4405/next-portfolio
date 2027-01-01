@@ -31,6 +31,7 @@ export interface SiteSettingsData {
   twitterHandle: string;
   robotsIndex: boolean;
   robotsFollow: boolean;
+  homeBlogLimit: number;
 
   // Verification & theme colors
   googleSiteVerification: string;
@@ -114,6 +115,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   twitterHandle: "@asad4405",
   robotsIndex: true,
   robotsFollow: true,
+  homeBlogLimit: 3,
 
   googleSiteVerification: "",
   bingSiteVerification: "",

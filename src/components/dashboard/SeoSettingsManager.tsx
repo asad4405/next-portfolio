@@ -178,7 +178,9 @@ export function SeoSettingsManager() {
       }));
       setStatus({
         type: "success",
-        message: `${config.label} uploaded and saved.`,
+        message: json.message
+          ? `${config.label}: ${json.message}.`
+          : `${config.label} uploaded and saved.`,
       });
     } catch (err) {
       setStatus({
@@ -375,6 +377,26 @@ export function SeoSettingsManager() {
                 }
               />
             </Field>
+            <Field
+              label="Homepage Blog Count"
+              hint="How many posts appear on the homepage (0 hides the section)."
+            >
+              <TextInput
+                type="number"
+                min={0}
+                max={12}
+                value={settings.homeBlogLimit}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    homeBlogLimit: Math.max(
+                      0,
+                      Math.min(12, Number(e.target.value) || 0)
+                    ),
+                  }))
+                }
+              />
+            </Field>
           </div>
           <TagListInput
             label="Alternate Site Names (WebSite JSON-LD)"
@@ -391,9 +413,15 @@ export function SeoSettingsManager() {
       <Card className="rounded-2xl border p-6 ring-0">
         <CardHeader className="flex flex-row items-center gap-2 p-0 pb-4">
           <ImageIcon className="size-4.5 text-indigo-500" />
-          <CardTitle className="text-lg">
-            Logos, Favicon &amp; Social Image
-          </CardTitle>
+          <div>
+            <CardTitle className="text-lg">
+              Logos, Favicon &amp; Social Image
+            </CardTitle>
+            <p className="text-muted-foreground text-xs">
+              PNG/JPG/WEBP/GIF upload directly to ImgBB. SVG/ICO files are
+              stored in MongoDB since ImgBB doesn&apos;t support those formats.
+            </p>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4 p-0">
           <div className="grid gap-4 md:grid-cols-2">

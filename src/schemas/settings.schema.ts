@@ -41,6 +41,7 @@ export const siteSettingsUpdateSchema = z
     twitterHandle: z.string().trim().max(60).optional(),
     robotsIndex: z.boolean().optional(),
     robotsFollow: z.boolean().optional(),
+    homeBlogLimit: z.number().int().min(0).max(12).optional(),
 
     googleSiteVerification: z.string().trim().max(200).optional(),
     bingSiteVerification: z.string().trim().max(200).optional(),

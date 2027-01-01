@@ -4,12 +4,15 @@ import About from "@/components/About";
 import Stack from "@/components/Stack";
 import Experience from "@/components/Experience";
 import Education from "@/components/Education";
+import BlogSection from "@/components/blog/BlogSection";
 import Connect from "@/components/Connect";
 import Footer from "@/components/Footer";
+import { getCachedHomeBlogs } from "@/services/blog.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export default async function Home() {
   const settings = await getCachedSiteSettings();
+  const homeBlogs = await getCachedHomeBlogs(settings.homeBlogLimit);
   const logo = {
     lightSrc: settings.logoLightUrl,
     darkSrc: settings.logoDarkUrl,
@@ -25,6 +28,7 @@ export default async function Home() {
         <Stack />
         <Experience />
         <Education />
+        <BlogSection posts={homeBlogs} />
         <Connect />
       </main>
       <Footer logo={logo} siteName={settings.siteName} />

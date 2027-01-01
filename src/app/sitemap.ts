@@ -1,18 +1,28 @@
 import type { MetadataRoute } from "next";
 import { normalizeSiteUrl } from "@/lib/site-settings-defaults";
+import { getCachedPublishedBlogs } from "@/services/blog.service";
 import { getCachedSiteSettings } from "@/services/settings.service";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const settings = await getCachedSiteSettings();
+  const [settings, posts] = await Promise.all([
+    getCachedSiteSettings(),
+    getCachedPublishedBlogs(),
+  ]);
   const baseUrl = normalizeSiteUrl(settings.siteUrl);
   const lastModified = new Date();
 
-  return [
+  const staticEntries: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
       lastModified,
       changeFrequency: "weekly",
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/#about`,
@@ -45,4 +55,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
   ];
+
+  const blogEntries: MetadataRoute.Sitemap = posts
+    .filter((post) => !post.seo.noIndex)
+    .map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: post.updatedAt
+        ? new Date(post.updatedAt)
+        : post.publishedAt
+          ? new Date(post.publishedAt)
+          : lastModified,
+      changeFrequency: "weekly",
+      priority: post.featured ? 0.85 : 0.75,
+    }));
+
+  return [...staticEntries, ...blogEntries];
 }

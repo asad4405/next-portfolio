@@ -97,6 +97,12 @@ const SiteSettingsSchema = new Schema(
       type: Boolean,
       default: DEFAULT_SITE_SETTINGS.robotsFollow,
     },
+    homeBlogLimit: {
+      type: Number,
+      default: DEFAULT_SITE_SETTINGS.homeBlogLimit,
+      min: 0,
+      max: 12,
+    },
 
     googleSiteVerification: { type: String, default: "", trim: true },
     bingSiteVerification: { type: String, default: "", trim: true },
